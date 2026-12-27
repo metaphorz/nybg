@@ -2,7 +2,7 @@
 cam / tgt in feet, building frame. glow = strength of the lamps under glass."""
 DOY = 196
 SHOTS = [
- dict(id=1, key='first_light', time=5+10/60, title='First light', where='From the lower lawn', cam=(226,-62,-.5), tgt=(0,50,47), lens=29, glow=1.),
+ dict(id=1, key='first_light', time=5+10/60, title='First light', where='From the lower lawn', cam=(226,-62,-.5), tgt=(0,47,56), lens=31, glow=1.),
  dict(id=2, key='sunrise', time=5+58/60, title='Sunrise on the axis', where='The east front', cam=(186,0,4.5), tgt=(0,0,43), lens=30, glow=.3),
  dict(id=3, key='corner_house', time=8+20/60, title='Curved glass', where='The south corner house', cam=(84,-322,5.), tgt=(1,-205,25), lens=27, glow=0),
  dict(id=4, key='lotus_morning', time=10+20/60, title='Lotus open', where='North pool, looking to the dome', cam=(-91,76,5.4), tgt=(-30,33,24.5), lens=21.5, glow=0),

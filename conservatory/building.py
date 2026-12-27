@@ -109,15 +109,16 @@ def ridge(b, a, c, z):
         for s in np.arange(0, L+.1, BAY): b.beam('iron', V3(a+o+d*s,z-.3), V3(a+o+d*s,z+1.0), .09, .09, d.tolist()+[0])
     b.beam('iron', V3(a,z+.42), V3(c,z+.42), 1.0, .12)
 
-def straight_house(b, a, c, hw, eave=12., rz=26., doors=((),()), end_apse=False, wall_skip=((0,0),(0,0))):
-    """Barrel range from a to c (plan points on the axis)."""
+def straight_house(b, a, c, hw, eave=12., rz=26., doors=((),()), end_apse=False, run=(0., 0.)):
+    """Barrel range from a to c (plan points on the axis). run = feet the roof carries on past each
+    end wall, so that it dies into the curved roof of the neighbouring house."""
     a, c = np.asarray(a,float), np.asarray(c,float); d = unit(c-a); n = np.array([-d[1], d[0]]); L = np.linalg.norm(c-a); mid = (a+c)/2
-    nb = round(L/BAY)
+    ra, rc = a-d*run[0], c+d*run[1]; nb = round((L+sum(run))/BAY)
     for k, sg in enumerate((-1, 1)):
         p0, p1 = a+n*hw*sg, c+n*hw*sg
         range_wall(b, p0, p1, mid, eave, door=doors[k])
-        roof_edge(b, p0, p1, a, c, curve(eave, rz), nb, 6, purlins=(.2,.42,.68), hip=(False,False))
-    ridge(b, a, c, rz)
+        roof_edge(b, ra+n*hw*sg, rc+n*hw*sg, ra, rc, curve(eave, rz), nb, 6, purlins=(.2,.42,.68), hip=(False,False))
+    ridge(b, ra, rc, rz)
     if end_apse:
         k = 7; ang = math.atan2(-n[1], -n[0]); A = [c+hw*np.array([math.cos(ang+pi*i/k), math.sin(ang+pi*i/k)]) for i in range(k+1)]
         for i in range(k):
@@ -326,7 +327,9 @@ def entrance(b, sx):
         for s in ((1.0, 4.4) if side < 0 else (L-4.4, L-1.0)):  # coupled columns
             p = w(s, .3, 0); b.box('stone', (p[0]-.95,p[1]-.95,0), (p[0]+.95,p[1]+.95,2.6))
             b.lathe('white', [(0,2.6),(.85,2.6),(.85,3.0),(.62,3.3),(.7,3.55),(.52,3.8),(.45,15.6),(.55,15.75),(.46,15.9),(.6,16.4),(.85,16.9),(.7,17.0),(.95,17.4),(.95,17.7),(0,17.7)], (p[0],p[1],0), 16)
-        a, d = (0, c-5.3) if side < 0 else (c+5.3, L)
+            for g in range(8):                                   # leaves on the porch capitals
+                u = np.array([math.cos(pi*g/4), math.sin(pi*g/4), 0]); c0 = np.array([p[0],p[1],0]); b.sweep('white', [c0+u*.48+Z*15.9, c0+u*.64+Z*16.6, c0+u*.9+Z*17.0, c0+u*1.0+Z*16.85], u, .3, .07)
+        a, d = (0, c-5.0) if side < 0 else (c+5.0, L)
         w.hbar(b, a, d, -.6, 9., 18., .5)                      # solid pier behind the columns
     r = 5.1
     w.pane(b, c-5.2, c+5.2, .6, 17.4, -.7)
@@ -337,12 +340,15 @@ def entrance(b, sx):
     b.sweep('white', [w(c-1.3*math.cos(x), -.5, 12.+1.3*math.sin(x)) for x in t], w.n3, .2, .3, -.15)
     for i in range(24):                                      # spandrel infill above the arch
         s0, s1 = c-5.4+10.8*i/24, c-5.4+10.8*(i+1)/24; m = min(abs((s0+s1)/2-c), r); z = 12.+math.sqrt(max(r*r-m*m, 0))
-        if z < 17.6: b.quads('white', [w(s0,-.35,z), w(s1,-.35,z), w(s1,-.35,17.7), w(s0,-.35,17.7)], [(0,1,2,3)])
+        if z < 17.6: b.quads('white', [w(s0,-.30,z), w(s1,-.30,z), w(s1,-.30,17.7), w(s0,-.30,17.7)], [(0,1,2,3)])
     cornice(b, w.p0, w.p1, w.n, 0, [(17.6,18.4,.9),(18.4,20.2,.7),(20.2,20.8,1.4),(20.8,21.5,2.1)], ext=1.2)
     for k in range(26): s = L*(k+.5)/26; b.beam('white', w(s,.9,20.0), w(s,1.3,20.0), .4, .4, Z)
     # crest: scrolled pediment with a shell
     b.sweep('white', [w(c-7*math.cos(x), .3, 21.4+3.3*math.sin(x)) for x in t], w.n3, .6, .8, -.4)
-    for k in range(1, 12): x = pi*k/12; b.beam('white', w(c,.2,21.5), w(c-6.8*math.cos(x),.2,21.4+3.1*math.sin(x)), .5, .3, w.n3)
+    for k in range(1, 12): x = pi*k/12; b.beam('white', w(c-1.3*math.cos(x),.25+.012*(k%3),21.5+.9*math.sin(x)), w(c-6.8*math.cos(x),.25+.012*(k%3),21.4+3.1*math.sin(x)), .26, .3, w.n3)
+    for k in range(24):                                      # solid tympanum behind the shell, and its boss
+        x0, x1 = pi*k/24, pi*(k+1)/24; e = lambda x: w(c-6.9*math.cos(x), .12, 21.35+3.2*math.sin(x)); b.quads('white', [w(c-6.9*math.cos(x0),.12,21.2), w(c-6.9*math.cos(x1),.12,21.2), e(x1), e(x0)], [(0,1,2,3)])
+    b.sweep('white', [w(c-1.0*math.cos(x), .55, 21.45+.8*math.sin(x)) for x in t], w.n3, .5, .5, -.25); b.quads('white', [w(c-1.0,.6,21.4), w(c+1.0,.6,21.4), w(c+.7,.6,22.05), w(c-.7,.6,22.05)], [(0,1,2,3)])
     for s in (c, 1., L-1.): finial(b, w(s, .2, 0), 24.4 if s == c else 21.5, .62)
     b.quads('white', [[*q(x0,-hw),21.4],[*q(x1,-hw),21.4],[*q(x1,hw),21.4],[*q(x0,hw),21.4]], [(0,1,2,3)])
     for k in range(3):                                       # steps
@@ -355,11 +361,11 @@ def build():
     def H(n, title): b = Builder(f'House {n:02d} {title}'); out.append(b); return b
     d, inn = H(6, 'Palm Dome'), Builder('House 06 Palm Dome steelwork'); out.append(inn); palm_dome(d, inn)
     for sy, (a, l, c, e, w) in ((1, (5,4,3,2,1)), (-1, (7,8,9,10,11))):
-        b = H(a, 'long range'); straight_house(b, (0,sy*45.5), (0,sy*167.5), 14.7, doors=((),()))
+        b = H(a, 'long range'); straight_house(b, (0,sy*45.5), (0,sy*167.5), 14.7, doors=((),()), run=(0, 8))
         b = H(l, 'corner house'); corner_house(b, (0, sy*209.3))
         vestibule(b, (0, sy*(209.3+42)), (0,sy), 16.6, 8.3); vestibule(b, (42, sy*209.3), (1,0), 16.6, 8.3)
-        b = H(c, 'link range'); straight_house(b, (-42,sy*208.4), (-118.4,sy*208.4), 13.6, doors=((),(4,)) if sy > 0 else ((4,),()))
+        b = H(c, 'link range'); straight_house(b, (-42,sy*208.4), (-118.4,sy*208.4), 13.6, doors=((),(4,)) if sy > 0 else ((4,),()), run=(8, 14))
         b = H(e, 'end pavilion'); end_pavilion(b, (-143, sy*209.), sy)
         vestibule(b, (-143-24.6, sy*209), (-1,0), 8.4, 6.2, 10.); vestibule(b, (-143, sy*(209+24.6)), (0,sy), 8.4, 6.2, 10.)
-        b = H(w, 'court range'); straight_house(b, (-143,sy*184.4), (-143,sy*100.4), 18.6, doors=((5,),()) if sy > 0 else ((),(5,)), end_apse=True)
+        b = H(w, 'court range'); straight_house(b, (-143,sy*184.4), (-143,sy*100.4), 18.6, doors=((5,),()) if sy > 0 else ((),(5,)), end_apse=True, run=(14, 0))
     return out

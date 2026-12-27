@@ -146,8 +146,13 @@ def turf_near(S, coll, cam, tgt, rad=105):
             x, y = cx+i, cy+j; v = np.array([i, j]); L = np.hypot(i, j); fx, fy = x/FT, y/FT
             if L > rad or (L > 3 and v@d/L < .6): continue
             if (-126 < fx < -13 and abs(fy) < 196) or (abs(fy) < 14 and (fx < -120 or 42 < fx < 111)) or (73 < fx < 89 and abs(fy) < 253) or (94 < fx < 110 and abs(fy) < 14) or (-52 < fx < 52 and abs(fy) < 170) or (-168 < fx < 27 and 183 < abs(fy) < 236) or (-46 < fx < 46 and 164 < abs(fy) < 254) or (-164 < fx < -122 and 80 < abs(fy) < 190) or math.hypot(fx+290, fy) < 36: continue
-            o = S.put(f'turf{g.integers(2)}', fx, fy, float(ground_z(fx, fy))-.10); n += 1
+            if 90 < fx < 113: continue
+            o = S.put(f'turf{g.integers(2)}', fx, fy, float(ground_z(fx, fy))-.10, rot=1.5708*g.integers(4)); n += 1
+    if cam[0] > 100:                                       # the bank below the hedge: patches tilted to the slope
+        for q in np.arange(-0.2, 1.21, .28):
+            for fy in np.concatenate([np.arange(14.6, 250, 6.45), -np.arange(14.6, 250, 6.45)]):
+                o = S.put('turf0', 96+10*q, fy, -6*min(max(q,0),1)-.10, rot=0); o.rotation_euler = (0, .54 if 0 <= q <= 1 else 0, 0); n += 1
     for s in (-1, 1):
         for fx in np.arange(-116.8, -64, 5.9):
-            for fy in np.arange(16.3, 45, 5.3): S.put(f'turf{g.integers(2)}', fx, s*fy, .11); n += 1
+            for fy in np.arange(16.3, 45, 5.3): S.put(f'turf{g.integers(2)}', fx, s*fy, .11, rot=1.5708*g.integers(4)); n += 1
     return n
