@@ -41,8 +41,8 @@ def draw(c, imgs):
         a = text(x, b, str(sh['id']), .30, SERIF, SUN); a = x+.34; a += text(a, b, sh['title'], .30, SERIF)+.18; text(a, b, sh['where'], .215, SANS, SOFT)
         text(x+cw, b, f"{clock(sh['time'])}   sun {abs(el):.0f}° {'above' if el >= 0 else 'below'}", .215, SANS, SOFT, align=1.)
     # --- title
-    text(M-.05, M+1.02, 'One Day at the', 1.12, SERIF); text(M-.05, M+2.22, 'Conservatory', 1.42, SERIF)
-    text(M, M+2.88, 'Enid A. Haupt Conservatory, The New York Botanical Garden, the Bronx', .262, SANS, INK); text(M, M+3.24, '15 July, from first light to nightfall. Modelled and lit in Blender.', .262, SANS, SOFT)
+    text(M-.05, M+.86, 'One Day at the', 1.12, SERIF); text(M-.05, M+2.06, 'Conservatory', 1.42, SERIF)
+    text(M, M+2.95, 'Enid A. Haupt Conservatory, The New York Botanical Garden, the Bronx', .262, SANS, INK); text(M, M+3.31, '15 July, from first light to nightfall. Modelled and lit in Blender.', .262, SANS, SOFT)
     # --- the sun's path that day
     x0, x1, yb, k = 14.1, 27.6, M+2.72, 2.28/72; X = lambda t: x0+(t-4.6)/(21.8-4.6)*(x1-x0); Y = lambda e: yb-e*k
     T = np.linspace(4.6, 21.8, 400); E = [solar.sun(DOY, t)[0] for t in T]
@@ -56,7 +56,7 @@ def draw(c, imgs):
     for h in (9, 12, 15): c.set_source_rgb(*SOFT); c.set_line_width(.016); c.move_to(X(h), yb); c.line_to(X(h), yb+.09); c.stroke(); text(X(h), yb+.36, {9:'9 am',12:'noon',15:'3 pm'}[h], .20, SANS, SOFT, align=.5)
     for sh in SHOTS:
         e, _ = solar.sun(DOY, sh['time']); x, y = X(sh['time']), Y(e); c.set_source_rgb(*(SUN if e >= 0 else INK)); c.arc(x, y, .115, 0, 7); c.fill()
-        side = 1 if sh['time'] > 13 else -1; dx, dy = (.0, -.24) if sh['id'] == 5 else ((.30*side, .02) if e > -3 else (.30*side, .13)); text(x+dx, y+dy, str(sh['id']), .27, SERIF, INK, align=.5)
+        side = 1 if sh['time'] > 13 else -1; dx, dy = (.0, -.24) if sh['id'] == 5 else ((.30*side, .02) if e > -3 else (0., .40)); text(x+dx, y+dy, str(sh['id']), .27, SERIF, INK, align=.5)
     pk = solar.sun(DOY, 12+58/60)[0]; text((x0+x1)/2, yb-.72, "The sun's height through the day", .235, SANS, INK, align=.5); text((x0+x1)/2, yb-.40, f'{pk:.0f}° at solar noon', .21, SANS, SOFT, align=.5)
     # --- plan with view points, north up the sheet's left
     P = json.load(open(f'{R}/data/osm_footprint.json'))['lonlat']; mx = 111320*math.cos(math.radians(solar.LAT))*1.0009; th = math.radians(solar.AZ_Y)
@@ -75,7 +75,7 @@ def draw(c, imgs):
         c.move_to(*p)
         for g in np.linspace(-hf, hf, 9): c.line_to(*U(*(a+L*np.array([d[0]*math.cos(g)-d[1]*math.sin(g), d[0]*math.sin(g)+d[1]*math.cos(g)]))))
         c.close_path(); c.set_source_rgba(*SUN, .55); c.fill(); c.set_source_rgb(*SUN); c.arc(*p, .06, 0, 7); c.fill()
-        o = U(*(a-d*27)); text(o[0], o[1]+.085, str(sh['id']), .25, SERIF, (PAPER if sh['id'] == 6 else INK), align=.5)
+        o = U(*{6: (64, 0), 7: (-60, -22)}.get(sh['id'], tuple(a-d*27))); text(o[0], o[1]+.085, str(sh['id']), .25, SERIF, INK, align=.5)
     az = math.radians(-solar.AZ_Y); nx, ny = 31.2, M+3.1; v = U(math.sin(az), math.cos(az)); o = U(0, 0); v = np.array([v[0]-o[0], v[1]-o[1]]); v /= np.hypot(*v)
     c.set_source_rgb(*INK); c.set_line_width(.022); a, b = np.array([nx, ny])-v*.26, np.array([nx, ny])+v*.26; c.move_to(*a); c.line_to(*b); c.stroke(); w = np.array([-v[1], v[0]]); c.move_to(*(b+v*.1)); c.line_to(*(b-v*.08+w*.07)); c.line_to(*(b-v*.08-w*.07)); c.close_path(); c.fill(); n = b+v*.30; text(n[0], n[1]+.08, 'N', .22, SANS, INK, align=.5)
     text(W-M, H-M+.55, 'An independent interpretation from public sources. Footprint © OpenStreetMap contributors.  github.com/metaphorz/nybg', .17, SANS, SOFT, align=1.)

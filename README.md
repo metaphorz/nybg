@@ -61,6 +61,6 @@ In mid-July the sun rises at about 60 degrees, within a few degrees of the build
 - [OpenStreetMap way 284835739](https://www.openstreetmap.org/way/284835739), (c) OpenStreetMap contributors, ODbL 1.0
 - [Enid A. Haupt Conservatory, Wikipedia](https://en.wikipedia.org/wiki/Enid_A._Haupt_Conservatory)
 - [Landmarks Preservation Commission, LP-0481](https://s-media.nyc.gov/agencies/lpc/lp/0481.pdf)
-- [TYLin: NYBG Haupt Conservatory](https://www.tylin.com) and [BD+C on the dome restoration](https://bdcnetwork.com/famed-dome-historic-glasshouse-revived-its-rightful-glory)
+- [BD+C on the dome restoration](https://bdcnetwork.com/famed-dome-historic-glasshouse-revived-its-rightful-glory)
 
 An independent interpretation, not affiliated with the New York Botanical Garden.

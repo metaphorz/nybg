@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Render the nine views.  python scripts/render.py [--shots 1,2] [--size 2160x1256] [--spp 160] [--out renders] [--blend file]"""
+"""Render the nine views.  python scripts/render.py [--shots 1,2] [--size 1920x1116] [--spp 56] [--out renders] [--blend file]"""
 import sys, os, time, argparse; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import bpy
 from conservatory import scene, landscape, shots
-a = argparse.ArgumentParser(); a.add_argument('--shots', default='1,2,3,4,5,6,7,8,9'); a.add_argument('--size', default='2160x1256'); a.add_argument('--spp', type=int, default=160); a.add_argument('--out', default='renders'); a.add_argument('--blend'); a.add_argument('--thr', type=float, default=.03)
+a = argparse.ArgumentParser(); a.add_argument('--shots', default='1,2,3,4,5,6,7,8,9'); a.add_argument('--size', default='1920x1116'); a.add_argument('--spp', type=int, default=56); a.add_argument('--out', default='renders'); a.add_argument('--blend'); a.add_argument('--thr', type=float, default=.05)
 a = a.parse_args(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else None)
 t = time.time(); S = scene.create(); print('built %.0fs, %d objects' % (time.time()-t, len(bpy.data.objects)), flush=True); w, h = map(int, a.size.split('x')); os.makedirs(a.out, exist_ok=True)
 for sid in map(int, a.shots.split(',')):
