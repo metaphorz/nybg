@@ -6,6 +6,7 @@ afford live, with Embree ray casts: sky visibility (ambient light) and the irrad
 Files are gzipped blobs: uint32 header length, JSON header, then aligned typed arrays."""
 import sys, os, json, gzip, math, time; R = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); sys.path.insert(0, R)
 import numpy as np, bpy
+from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
 from embreex.mesh_construction import TriangleMesh
 from embreex import rtcore_scene as rtcs
 from conservatory import scene, landscape, plants
@@ -39,15 +40,17 @@ TESS = {'paving': 1.5, 'granite': 1.5, 'soil': 1.5, 'floor': 1.5, 'lawn': 6., 's
 def arrays(me):
     nv, nl, nf = len(me.vertices), len(me.loops), len(me.polygons); V = np.empty(nv*3, np.float32); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3).astype(float)
     L = np.empty(nl, np.int32); me.loops.foreach_get('vertex_index', L); T = np.empty(nf, np.int32); me.polygons.foreach_get('loop_total', T); assert (T == 4).all(); N = np.empty(nl*3, np.float32); me.corner_normals.foreach_get('vector', N)
-    U = np.empty(nl*2, np.float32); me.uv_layers[0].data.foreach_get('uv', U); return V[L].reshape(-1, 4, 3), N.reshape(-1, 4, 3).astype(float), U.reshape(-1, 4, 2)
-def tess(Q, N, U, h):
+    U = np.empty(nl*2, np.float32); me.uv_layers[0].data.foreach_get('uv', U); q = L.reshape(-1, 4); r = np.arange(nf); _, isl = connected_components(coo_matrix((np.ones(nf*4), (np.repeat(r, 4), q.ravel()+nf)), shape=(nf+nv, nf+nv)), directed=False)
+    return V[L].reshape(-1, 4, 3), N.reshape(-1, 4, 3).astype(float), U.reshape(-1, 4, 2), isl[:nf]
+def tess(Q, N, U, I, h):
     e = [np.linalg.norm(Q[:, a]-Q[:, b], axis=1) for a, b in ((0,1),(3,2),(0,3),(1,2))]; far = np.linalg.norm(Q.mean(1)[:, :2], axis=1) > 160; h = np.where(far, 1e9, h)
-    a = np.clip(np.ceil(np.maximum(e[0], e[1])/h), 1, 160).astype(int); b = np.clip(np.ceil(np.maximum(e[2], e[3])/h), 1, 160).astype(int); oq, on = [], []
-    for q, n, i, j in zip(Q, N, a, b):
+    a = np.clip(np.ceil(np.maximum(e[0], e[1])/h), 1, 160).astype(int); b = np.clip(np.ceil(np.maximum(e[2], e[3])/h), 1, 160).astype(int); oq, on, oi = [], [], []
+    for q, n, i, j, w in zip(Q, N, a, b, I):
+        oi.append(np.full(i*j, w))
         if i*j == 1: oq.append(q[None]); on.append(n[None]); continue
         s, t = np.meshgrid(np.linspace(0,1,i+1), np.linspace(0,1,j+1), indexing='ij'); W = np.stack([(1-s)*(1-t), s*(1-t), s*t, (1-s)*t], -1); G = W@q; H = W@n
         f = lambda X: np.stack([X[:-1,:-1], X[1:,:-1], X[1:,1:], X[:-1,1:]], 2).reshape(-1,4,3); oq.append(f(G)); on.append(f(H))
-    Q = np.concatenate(oq); return Q, np.concatenate(on), np.zeros((len(Q), 4, 2))
+    Q = np.concatenate(oq); return Q, np.concatenate(on), np.zeros((len(Q), 4, 2)), np.concatenate(oi)
 M = {}
 for o in bpy.data.objects:
     if o.type != 'MESH' or ' · ' not in o.name: continue
@@ -76,14 +79,14 @@ LMAX = 40.; enc = lambda E: np.round(np.sqrt(np.clip(E/LMAX, 0, 1))*255).astype(
 
 if 'building' in want:
     p = Pack(); p.h['parts'] = []; p.h['lampMax'] = LMAX; t0 = time.time(); nt = 0
-    for (house, mat), (Q, N, U) in sorted(M.items()):
-        two = mat in GL or mat == 'clear_glass'; c = Q.mean(1, keepdims=True); I = Q+(c-Q)*.28; Pp = I.reshape(-1,3); Nn = unit(N.reshape(-1,3)); far = np.linalg.norm(Pp[:, :2], axis=1) > 200
+    for (house, mat), (Q, N, U, I_) in sorted(M.items()):
+        two = mat in GL or mat == 'clear_glass'; c = Q.mean(1, keepdims=True); I = Q+(c-Q)*.28; Pp = I.reshape(-1,3); Nn = unit(N.reshape(-1,3)); Nn = np.where((Nn[:,2:3] < -.3) & (mat in ('paving','lawn','soil','floor','water')), -Nn, Nn); far = np.linalg.norm(Pp[:, :2], axis=1) > 200
         if mat == 'water': a, g = np.ones(len(Pp)), np.zeros(len(Pp))
         elif two: a, g = np.ones(len(Pp)), np.zeros(len(Pp))
         else:
-            # some generated faces are wound inside out: keep whichever side of each quad sees more
+            # some generated surfaces are wound inside out: each connected surface votes for the side that sees more
             k = ~far; a, g = np.ones(len(Pp)), np.zeros(len(Pp)); a[k], g[k] = sky_vis(Pp[k]+Nn[k]*.03, Nn[k]); a2, g2 = a.copy(), g.copy(); a2[k], g2[k] = sky_vis(Pp[k]-Nn[k]*.03, -Nn[k])
-            fl = (mat in ('white','stone','stone_cap','terracotta','iron')) & np.repeat(a2.reshape(-1,4).mean(1) > a.reshape(-1,4).mean(1)+.02, 4); a, g = np.where(fl, a2, a), np.where(fl, g2, g); Nn = np.where(fl[:,None], -Nn, Nn)
+            fl = (mat in ('white','stone','stone_cap','terracotta','iron')) & np.repeat((np.bincount(I_, (a2-a).reshape(-1,4).mean(1)*(np.linalg.norm(np.cross(Q[:,2]-Q[:,0], Q[:,3]-Q[:,1]), axis=1)+1e-9)) > 0)[I_], 4); a, g = np.where(fl, a2, a), np.where(fl, g2, g); Nn = np.where(fl[:,None], -Nn, Nn)
         E = np.zeros(len(Pp)) if mat in ('clear_glass','water') else lamps(Pp+Nn*(0 if two else .03), Nn, two)
         qp, bb = quant(Q.reshape(-1,3)); on = octn(Nn); uv = np.round(U.reshape(-1,2)*64) if two and mat != 'clear_glass' else np.zeros((len(Pp),2))
         key = np.concatenate([qp.astype(np.int32), on.astype(np.int32), uv.astype(np.int32)], 1); _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); inv = inv.ravel(); order = np.argsort(first); rank = np.empty_like(order); rank[order] = np.arange(len(order)); inv = rank[inv]; first = first[order]

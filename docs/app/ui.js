@@ -27,6 +27,6 @@ export class UI {
   stats(S) {
     if (this.n++ % 8) return; const v = S.view && VIEWS[S.view - 1]; if (this.v !== S.view) { this.v = S.view; $('#title').textContent = v ? v.title : 'Enid A. Haupt Conservatory'; $('#where').textContent = v ? v.where : 'New York Botanical Garden'; this.dots.forEach((d, i) => d.classList.toggle('on', i + 1 === S.view)); }
     $('#fps').textContent = S.fps ? Math.round(S.fps) : '–'; const m = S.tris / 1e6; $('#tris').textContent = m < 10 ? m.toFixed(1) : Math.round(m); $('#used').style.width = S.q * 100 + '%'; $('#play').setAttribute('aria-pressed', S.playing); $('#play').textContent = S.playing ? 'Pause' : 'Play the day';
-    $('#note').textContent = !S.hold ? 'Fixed at the slider setting.' : S.q < S.maxDetail - .02 ? `Using ${Math.round(S.q * 100)}% to hold ${S.hold} fps.` : `Holding ${S.hold} fps or better at full setting.`;
+    const T = Math.min(S.hold, S.hz); $('#note').textContent = S.hold > S.hz ? `This display and browser top out at ${S.hz} fps.` : !S.hold ? 'Fixed at the slider setting.' : S.q < S.maxDetail - .02 ? `Using ${Math.round(S.q * 100)}% to hold ${T} fps.` : `Holding ${T} fps or better at full setting.`;
   }
 }

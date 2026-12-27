@@ -19,7 +19,7 @@ export class Plants {
           for (let c = 0; c < 3; c++) { const o = [0, A[c] * .45 + W[c], A[c], A[c] * .45 - W[c]], m = A[c] * .475; for (let j = 0; j < 4; j++) { P[(v + j) * 4 + c] = cl(k0[i * 3 + c] + o[j] / S[c] * 32767); O[(v + j) * 4 + c] = cl((o[j] - m) / ks * 16383); } } }
         for (let i = 0; i < nq + nk; i++) idx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6);
         const at = { position: new THREE.BufferAttribute(P, 4, true), off: new THREE.BufferAttribute(O, 4, true), nt: new THREE.BufferAttribute(N, 4, true) }, ix = new THREE.BufferAttribute(idx, 1);
-        const u = { uC: { value: new THREE.Vector3(...s.box.slice(0, 3)) }, uS: { value: new THREE.Vector3(...S) }, uKs: { value: ks }, uSway: { value: /bark/.test(s.mat) ? .25 : /reed|lotus|petal|stamen/.test(s.mat) ? 1.2 : K.tree ? .35 : .6 } };
+        const u = { uC: { value: new THREE.Vector3(...s.box.slice(0, 3)) }, uS: { value: new THREE.Vector3(...S) }, uKs: { value: /petal|stamen/.test(s.mat) ? 0 : ks }, uSway: { value: /bark/.test(s.mat) ? .25 : /reed|lotus|petal|stamen/.test(s.mat) ? 1.2 : K.tree ? .35 : .6 } };
         K.slots.push({ at, ix, nq, nk, main: plant(s.mat, u), depth: plantDepth(u), petal: /petal|stamen/.test(s.mat) });
       }
       K.lv = LEVELS.map(f => this.level(K, f, this.scene, 'main')); K.sh = this.level(K, 1, this.shadow, 'depth'); this.kinds.push(K); this.n += n;
@@ -30,7 +30,7 @@ export class Plants {
     const meshes = K.slots.map(s => { const g = new THREE.InstancedBufferGeometry(); Object.entries(s.at).forEach(([k, a]) => g.setAttribute(k, a)); g.setIndex(s.ix); Object.entries(buf).forEach(([k, a]) => g.setAttribute(k, a)); g.instanceCount = 0; const m = new THREE.Mesh(g, s[which]); m.frustumCulled = false; m.matrixAutoUpdate = false; scene.add(m); return m; });
     const L = { f, buf, meshes, c: 0 }; this.range(K, L, f); return L;
   }
-  range(K, L, f) { L.f = f; L.tris = 0; K.slots.forEach((s, i) => { const k = f >= 1 ? s.nk : Math.ceil(s.nk * f), q = s.nq + k; L.meshes[i].geometry.setDrawRange(0, q * 6); L.tris += q * 2; }); }
+  range(K, L, f) { L.f = f; L.tris = 0; K.slots.forEach((s, i) => { const k = f >= 1 || (s.petal && f > .012) ? s.nk : Math.ceil(s.nk * f), q = s.nq + k; L.meshes[i].geometry.setDrawRange(0, q * 6); L.tris += q * 2; }); }
   push(K, L, i, k) {
     const c = L.c++, { iP, iR, iE } = L.buf, a = K.I, j = i * 5; iP.array.set([a[j], a[j + 1], a[j + 2], a[j + 4]], c * 4); iR.array.set([Math.cos(a[j + 3]), Math.sin(a[j + 3]), K.rnd[i], k], c * 4); iE.array.set(K.E.subarray(i * 4, i * 4 + 4), c * 4);
   }
@@ -44,7 +44,7 @@ export class Plants {
         const j = i * 5, a = K.I, s = a[j + 4], cx = a[j], cy = a[j + 1], cz = a[j + 2] + K.h * s / 2, r = K.r * s * 1.05, d = Math.max(.5, Math.hypot(cx - x, cy - y, cz - z) - r * .8);
         const inside = P => { for (const p of P) if (p.normal.x * cx + p.normal.y * cy + p.normal.z * cz + p.constant < -r) return false; return true; };
         if (r / d < minPx || !(inside(planes) || (planes2 && inside(planes2)))) continue;
-        const f = Math.min(1, C * (r / d) ** 1.6); let l = 0; while (l < LEVELS.length - 1 && LEVELS[l + 1] >= f) l++; this.push(K, K.lv[l], i, Math.min(4, LEVELS[l] ** -.5));
+        const f = Math.min(1, Math.max(K.small ? .055 : 0, C * (r / d) ** 1.6)); let l = 0; while (l < LEVELS.length - 1 && LEVELS[l + 1] >= f) l++; this.push(K, K.lv[l], i, Math.min(4, LEVELS[l] ** -.5));
       }
       for (const L of K.lv) { this.flush(L); tris += L.c * L.tris; }
     }

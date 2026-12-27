@@ -16,7 +16,7 @@ renderer.autoClear = false; renderer.info.autoReset = false; renderer.shadowMap.
 const scene = new THREE.Scene(), shadowScene = new THREE.Scene(), skyScene = new THREE.Scene(); for (const s of [scene, shadowScene, skyScene]) s.matrixWorldAutoUpdate = false;
 const cam = new THREE.PerspectiveCamera(50, 1, .15, 1600); cam.up.set(0, 0, 1);
 const mirror = new THREE.PerspectiveCamera(); mirror.matrixAutoUpdate = mirror.matrixWorldAutoUpdate = false;
-const S = { time: VIEWS[1].time, maxDetail: phone ? .34 : .62, hold: phone ? 30 : 30, q: phone ? .22 : .35, walk: false, eye: new V3(), yaw: 0, pitch: 0, dist: 60, lens: 30, tween: null, ev: 0, dirty: true, view: null, fps: 0, tris: 0, playing: false, pan: 0, snap: true };
+const S = { time: VIEWS[1].time, maxDetail: phone ? .5 : 1, hold: phone ? 30 : 30, q: phone ? .22 : .35, walk: false, eye: new V3(), yaw: 0, pitch: 0, dist: 60, lens: 30, tween: null, ev: 0, dirty: true, view: null, fps: 0, tris: 0, playing: false, pan: 0, snap: true, hz: 60 };
 const post = new Post(renderer), water_ = { uRefl: { value: null }, uReflM: { value: new M4() }, uReflOn: { value: 0 } };
 const rtR = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 2 }); water_.uRefl.value = rtR.texture; const WZ = .72 * FT;
 let sky, plants, grass, steel = [], pools = [], clear = [], parts = { tris: 0 };
@@ -37,7 +37,7 @@ function shadows() {
 // ------------------------------------------------------------------ camera: verticals stay vertical, as with a view camera, until you look well up or down
 const dirOf = (yaw, p) => new V3(cos(yaw) * cos(p), sin(yaw) * cos(p), sin(p));
 function setCam(w, h) {
-  const free = document.body.classList.contains('bare') ? 0 : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ph')) || 0) + 12; S.pan += (free - S.pan) * (S.snap ? 1 : .12); const p = min(.6, S.pan / h), asp = w / (h * (1 - p)), tH = 18 / S.lens, tV = min(tH / asp, S.lens < 18 ? 1.15 : asp < 1 ? .74 : .80), a = S.pitch, m = tan(clamp(a, -1.4, 1.4)), s = 1 - sst(.42, .72, abs(a)), shift = s * m, tilt = atan(m) - atan(shift);
+  const free = document.body.classList.contains('bare') ? 0 : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ph')) || 0) + 12; S.pan += (free - S.pan) * (S.snap ? 1 : .12); const p = min(.6, S.pan / h), asp = w / (h * (1 - p)), tH = 18 / S.lens, tV = min(max(tH / asp, tH * .581), S.lens < 18 ? 1.15 : asp < 1 ? .74 : .80), a = S.pitch, m = tan(clamp(a, -1.4, 1.4)), s = 1 - sst(.42, .72, abs(a)), shift = s * m, tilt = atan(m) - atan(shift);
   const tF = tV / (1 - p); cam.fov = 2 * atan(tF) * 180 / PI; cam.aspect = w / h; cam.near = inside(S.eye.x, S.eye.y, S.eye.z) ? .08 : .2; cam.updateProjectionMatrix(); cam.projectionMatrix.elements[9] = shift / tF - p; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
   cam.position.copy(S.eye); cam.lookAt(S.eye.clone().add(dirOf(S.yaw, tilt))); cam.updateMatrixWorld();
 }
@@ -84,9 +84,9 @@ function frame(w, h) {
   const q = S.q, inn = inside(S.eye.x, S.eye.y, S.eye.z);
   if (S.dirty) { sky.set(S.time); S.dirty = false; if (abs(sky.elev - lastSun) > .02) { lastSun = sky.elev; S.dirtySh = true; } ui?.time(S.time, sky.elev); }
   if (S.dirtySh || abs(q - lastQ) > .12) { S.dirtySh = false; lastQ = q; shadows(); }
-  const pr = lerp(.7, 1, sst(0, .28, q)) * lerp(1, min(devicePixelRatio, 2), sst(.22, .75, q)), W = max(2, w * pr | 0), H = max(2, h * pr | 0); post.size(W, H);
-  setCam(w, h); U.uEye.value.copy(S.eye); U.uShTaps.value = q > .7 ? 12 : q > .15 ? 6 : 1; U.uShSoft.value = lerp(6, .9, sst(2, 14, sky.elev)); renderer.info.reset();
-  const C = .22 * exp(log(4000) * q ** 1.15), planes = planesOf(cam.projectionMatrix, cam.matrixWorldInverse); let planes2 = null;
+  const pr = (phone ? 1 : lerp(1, 1.3, sst(.88, 1, q))) * Math.round(20 * lerp(.7, 1, sst(0, .28, q)) * lerp(1, min(devicePixelRatio, 2), sst(.22, .75, q))) / 20, W = max(2, w * pr | 0), H = max(2, h * pr | 0); post.size(W, H);
+  setCam(w, h); U.uEye.value.copy(S.eye); U.uShTaps.value = q > .92 ? 24 : q > .7 ? 12 : q > .15 ? 6 : 1; U.uShSoft.value = lerp(6, .9, sst(2, 14, sky.elev)); renderer.info.reset();
+  const C = .6 * exp(7.8 * q ** 1.1), planes = planesOf(cam.projectionMatrix, cam.matrixWorldInverse); let planes2 = null;
   const refl = q > .12 && S.eye.z > WZ && S.eye.z < 90 && sst(150, 100, hypot(S.eye.x + 20, S.eye.y)) > 0 && pools.some(p => fr.intersectsBox(p.bb)); water_.uReflOn.value = refl ? 1 : 0;
   if (refl) { mirror.matrixWorldInverse.multiplyMatrices(cam.matrixWorldInverse, R4); mirror.matrixWorld.copy(mirror.matrixWorldInverse).invert(); planes2 = planesOf(cam.projectionMatrix, mirror.matrixWorldInverse); }
   let tp = plants.update(S.eye, planes, planes2, C, lerp(.012, .0005, sst(0, .7, q))); const tg = grass.update(S.eye, planes, .05 * exp(log(2500) * q), q < .06 ? 0 : S.eye.z > 40 ? (q > .85 ? 165 : 0) : lerp(10, 165, q ** 1.6));
@@ -98,25 +98,28 @@ function frame(w, h) {
     water_.uReflM.value.multiplyMatrices(BIAS, cam.projectionMatrix).multiply(cam.matrixWorldInverse);
   }
   renderer.setRenderTarget(post.main); renderer.clear(); drawSky(cam.projectionMatrix, cam.matrixWorldInverse); renderer.render(scene, cam);
-  S.ev += ((inn && sky.elev > -2 ? 1.0 : 0) - S.ev) * (S.snap ? 1 : .06); S.snap = false; renderer.setPixelRatio(1); renderer.setSize(W, H, false); post.print(sky.L, S.ev - .42, q > .1 ? sky.L.lamps * .42 : 0); S.tris = renderer.info.render.triangles;
+  S.ev += ((inn && sky.elev > -2 ? .55 : 0) - S.ev) * (S.snap ? 1 : .06); S.snap = false; renderer.setPixelRatio(1); renderer.setSize(W, H, false); post.print(sky.L, S.ev - lerp(.40, .62, sst(8, 30, sky.elev)), q > .1 ? sky.L.lamps * .42 : 0); S.tris = renderer.info.render.triangles;
 }
 
 // ------------------------------------------------------------------ hold a frame rate by moving detail under the ceiling the slider sets
 let ceiling = 1, tq = 0; const times = [];
 function govern(dt, now) {
   times.push(dt); if (times.length > 24) times.shift(); const s = [...times].sort((a, b) => a - b); S.fps = 1 / s[s.length >> 1]; if (now < tq || times.length < 8) return; tq = now + .28;
-  if (!S.hold) { S.q = S.maxDetail; return; } const r = S.fps / S.hold;
+  if (!S.hold) { S.q = S.maxDetail; return; } const r = S.fps / min(S.hold, S.hz);
   if (r < .9) { S.q = max(0, S.q - clamp((1 - r) * .16, .012, .1)); ceiling = S.q + .02; times.length = 0; } else if (r > .965 && S.q < S.maxDetail) { ceiling = min(1, ceiling + .0015); const n = min(S.maxDetail, ceiling, S.q + (r > 1.35 ? .035 : .008)); if (n > S.q + .001) { S.q = n; times.length = 0; } } if (S.q > S.maxDetail) S.q = S.maxDetail;
 }
 let last = 0;
 function tick(ms) {
-  requestAnimationFrame(tick); const now = ms / 1000, dt = min(.5, now - last); last = now; if (!dt) return; U.uTime.value = calm ? 0 : now % 3600; move(min(dt, .1));
+  requestAnimationFrame(tick); const now = ms / 1000, dt = min(3, now - last); last = now; if (!dt) return; U.uTime.value = calm ? 0 : now % 3600; move(min(dt, .1));
   if (S.playing) { S.time += dt * .55; if (S.time > 21.8) S.time = 4.6; S.dirty = true; }
   if (S.tween) { const T = S.tween; T.t = min(1, T.t + min(dt, .06) / 2.2); const e = T.t < .5 ? 4 * T.t ** 3 : 1 - (2 - 2 * T.t) ** 3 / 2, { a, b } = T, mid = sin(PI * e) * min(26, a.eye.distanceTo(b.eye) * .16); S.eye.lerpVectors(a.eye, b.eye, e); S.eye.z += mid; for (const k of ['yaw', 'pitch', 'dist', 'lens']) S[k] = lerp(a[k], b[k], e); setTime(lerp(a.time, b.time, e)); if (T.t >= 1) S.tween = null; }
   frame(innerWidth, innerHeight); govern(dt, now); ui.stats(S);
 }
 
 // ------------------------------------------------------------------ start
+{ // measure the display's refresh rate while the page is still idle
+  const d = []; let p = 0; const f = t => { if (p) d.push(t - p); p = t; if (d.length < 40) requestAnimationFrame(f); else { const m = d.sort((a, b) => a - b)[14]; S.hz = [60, 75, 90, 120, 144, 165, 240].reduce((a, b) => abs(1000 / b - m) < abs(1000 / a - m) ? b : a); } }; requestAnimationFrame(f);
+}
 let ui; const total = 8.1e6; let got = 0; const prog = n => { got += n; document.querySelector('#bar i').style.width = min(100, got / total * 100) + '%'; };
 function build(p) {
   for (const d of p.parts) {
@@ -129,7 +132,7 @@ function build(p) {
 (async () => {
   const [b, s, l] = await Promise.all(['building', 'sky', 'lawn'].map(n => load(n, prog))); sky = new Sky(s); build(b); plants = new Plants(scene, shadowScene); grass = new Grass(scene, l);
   ui = new UI({ S, goto, setTime, setDetail, setHold, setWalk, walkPush });
-  if (qs.get('ui') === '0') document.body.classList.add('bare', 'noui'); if (qs.has('q')) { S.hold = 0; S.maxDetail = S.q = +qs.get('q'); ui.sync(); } goto(+(qs.get('view') || 2), true); if (qs.has('t')) setTime(+qs.get('t')); S.snap = true;
+  if (qs.get('ui') === '0') document.body.classList.add('bare', 'noui'); if (qs.has('q')) { S.hold = 0; S.maxDetail = S.q = +qs.get('q'); ui.sync(); } goto(+(qs.get('view') || 2), true); if (qs.has('lens')) S.lens = +qs.get('lens'); if (qs.has('pitch')) S.pitch = +qs.get('pitch'); if (qs.has('t')) setTime(+qs.get('t')); S.snap = true;
   const rest = (async () => { for (const n of ['plants_court', 'plants_glass', 'plants_trees']) { plants.add(await load(n, prog)); S.dirtySh = true; } })();
   if (qs.has('still')) { await rest; const n = +(qs.get('still') || 1); U.uTime.value = 3; for (let i = 0; i < n; i++) { S.snap = true; frame(innerWidth, innerHeight); } renderer.getContext().finish(); ui.stats({ ...S, fps: 0 }); document.body.classList.add('ready'); window.DONE = { tris: S.tris, q: S.q }; return; }
   requestAnimationFrame(t => { last = t / 1000; document.body.classList.add('ready'); requestAnimationFrame(tick); }); await rest; document.body.classList.add('full');
