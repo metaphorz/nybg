@@ -2,6 +2,7 @@ import * as THREE from '../lib/three.min.js';
 import { COMMON, SHADOW } from './glsl.js';
 const v3 = (...a) => new THREE.Vector3(...a);
 export const U = { // shared by every material
+  uSkyDeep: { value: v3(1, 1, 1) }, uWash: { value: 1 }, // whitewash on the roof glass: 1 in summer, 0 from autumn to spring
   uSunDir: { value: v3(0, 0, 1) }, uSunE: { value: v3() }, uLampE: { value: v3() }, uHaze: { value: v3() }, uCloud: { value: v3() }, uEye: { value: v3() }, uHazeLen: { value: 1e3 }, uTime: { value: 0 }, uCloudCov: { value: .475 }, uStars: { value: 0 }, uSkyAz: { value: 0 },
   uSH: { value: Array.from({ length: 9 }, () => v3()) }, uSkyTex: { value: null }, uSh0: { value: null }, uSh1: { value: null }, uShM0: { value: new THREE.Matrix4() }, uShM1: { value: new THREE.Matrix4() }, uShTexel0: { value: 1 / 4096 }, uShTaps: { value: 4 }, uShSoft: { value: 1 },
 };
@@ -25,23 +26,23 @@ const ALB = {
 export function hard(name, box) {
   const wht = name === 'white', fs = /* glsl */`in vec3 vW,vN,vB; in vec2 vUv;
 void main(){ vec3 B=clamp(vB,vec3(0.),vec3(1.,1.,40.)); vec3 n=normalize(vN), v=normalize(uEye-vW); ${ALB[name]}
-  float al_=dot(a,vec3(.33)), ao=max(B.x,.12); ao/=1.-al_*(1.-ao); float s0=shadowAt(vW,n), sh=s0*mix(1.,.16,B.y); vec3 E=irr(n)*ao+uSunE*max(uSunDir.z,0.)*B.y*.14+uSunE*max(dot(n,uSunDir),0.)*sh+uLampE*B.z; ${name === 'lawn' ? '' : 'E+=(uSunE*max(uSunDir.z,0.)*.07*sh+irr(vec3(0,0,1))*.05)*max(-n.z*.5+.5,0.)*ao;'}
+  float al_=dot(a,vec3(.33)), ao=max(B.x,.12); ao/=1.-al_*(1.-ao); float s0=shadowAt(vW,n), sh=s0*mix(1.,mix(.26,.08,uWash),B.y); vec3 E=irr(n)*ao*mix(1.,mix(.60,.5,uWash),B.y)+uSunE*max(uSunDir.z,0.)*B.y*ao*.075+uSunE*max(dot(n,uSunDir),0.)*sh+uLampE*B.z; ${name === 'lawn' ? '' : 'E+=(uSunE*max(uSunDir.z,0.)*.07*sh+irr(vec3(0,0,1))*.05)*max(-n.z*.5+.5,0.)*ao;'}
   vec3 c=a*E/PI; ${wht || name === 'granite' ? 'float F=.03+.45*pow(clamp(1.-max(dot(n,v),0.),0.,1.),5.); c+=envRefl(reflect(-v,n))*F*ao*.5;' : ''}
   o_=vec4(${name === 'lawn' ? 'hazed(c,vW)' : 'c'},1.); }`;
   return mat(VS_B, fs, { uC: { value: v3(...box.slice(0, 3)) }, uS: { value: v3(...box.slice(3)) } });
 }
 export function glassRoof(name, box) {
-  const [clear, body] = { roof_glass: [.18, '.84,.92,.92'], dome_glass: [.14, '.87,.93,.93'], frost_glass: [.28, '.66,.82,.80'] }[name];
+  const [clear, body] = { roof_glass: [.035, '.84,.92,.92'], dome_glass: [.03, '.87,.93,.93'], frost_glass: [.07, '.80,.92,.88'] }[name];
   return mat(VS_B, /* glsl */`in vec3 vW,vN,vB; in vec2 vUv; uniform float uInside;
-void main(){ vec3 g=normalize(vN); if(g.z<0.) g=-g; vec3 v=normalize(uEye-vW), n=dot(g,v)<0.?-g:g; vec2 fw=fwidth(vUv), cell=floor(vUv); float det=clamp(1.3-max(fw.x,fw.y)*1.4,0.,1.);
-  float r=mix(.5,h21(cell+.5),det), st=fbm(vUv*vec2(1.3,.35)), lap=(1.-smoothstep(.05,.05+fw.y+.02,fract(vUv.y)))*det; float k=.74+.11*r+.45*st*.95-.20*lap; vec3 c=min(mix(vec3(${body}),vec3(.88,.93,.94),h21(cell+9.)*det)*k,vec3(.95));
+void main(){ vec3 g=normalize(vN), v=normalize(uEye-vW); ${name === 'frost_glass' ? 'if(dot(g,v)<0.) g=-g;' : 'if(g.z<0.) g=-g;'} vec3 n=dot(g,v)<0.?-g:g; vec2 fw=fwidth(vUv), cell=floor(vUv); float det=clamp(1.3-max(fw.x,fw.y)*1.4,0.,1.);
+  float r=mix(.5,h21(cell+.5),det), st=fbm(vUv*vec2(1.3,.35)), lap=(1.-smoothstep(.05,.05+fw.y+.02,fract(vUv.y)))*det; float fine=fbm(vUv*vec2(5.5,.22)+cell.x*3.7)*det+.47*(1.-det), k=.44+.22*r+.52*st+.42*fine-.24*lap; vec3 c=min(mix(vec3(${body}),vec3(.88,.93,.94),h21(cell+9.)*det)*k,vec3(.95));
   float nl=dot(g,uSunDir); float out_=dot(g,v)>0.?1.:0.; float sh=shadowAt(vW,g*sign(nl+1e-4)); vec3 S=uSunE*sh; // lit from outside; from within only what the house lets through
-  vec3 Eo=irr(g)+S*max(nl,0.), Ei=irr(vec3(0,0,1))*.27+uSunE*max(uSunDir.z,0.)*.12+S*max(-nl,0.)*.20; vec3 E=mix(.48*Ei+.52*Eo,.48*Eo+.52*Ei,out_)+uLampE*max(vB.z,0.)*.42;
-  vec3 cc=c*E/PI; float al=1.-(${clear.toFixed(2)}+.05-.11*r); float F=.04+.96*pow(clamp(1.-abs(dot(n,v)),0.,1.),5.); F=min(F,.75); vec3 rf=envRefl(reflect(-v,n))*mix(.45,1.,out_); vec3 hv=normalize(v+uSunDir); float sp=pow(max(dot(n,hv),0.),220.)*out_*sh; rf+=uSunE*sp*2.2;
-  o_=vec4(cc*al*(1.-F)+rf*F,al+(1.-al)*F); }`, { uC: { value: v3(...box.slice(0, 3)) }, uS: { value: v3(...box.slice(3)) } }, { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: true });
+  vec3 Eo=irr(g)+S*max(nl,0.), Ei=(irr(vec3(0,0,1))*.16+uSunE*max(uSunDir.z,0.)*.05)*${name === 'frost_glass' ? '5.' : '1.'}+S*max(-nl,0.)*.12; vec3 E=mix(.60*Ei+.22*Eo,.52*Eo+.30*Ei,out_)+uLampE*max(vB.z,0.)*.42;
+  vec3 cc=c*E/PI${name === 'frost_glass' ? '*1.6' : ''}; float wash=${name === 'frost_glass' ? 'mix(.42,1.,uWash)' : 'uWash'}; float al=mix(.05+.16*st*st+.05*r,1.-${clear.toFixed(3)}*(.4+1.2*r),wash*wash*(3.-2.*wash)); float F=.04+.96*pow(clamp(1.-abs(dot(n,v)),0.,1.),5.); F=min(F,.75); vec3 rf=envRefl(reflect(-v,n))*mix(.45,1.,out_); vec3 hv=normalize(v+uSunDir); float sp=pow(max(dot(n,hv),0.),220.)*out_*sh; rf+=uSunE*sp*2.2;
+  o_=vec4(cc*al*(1.-F)+rf*F,1.-(1.-al)*(1.-F)*mix(.38,1.,wash)); }`, { uC: { value: v3(...box.slice(0, 3)) }, uS: { value: v3(...box.slice(3)) } }, { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: true });
 }
 export function glassClear(box) {
-  return mat(VS_B, /* glsl */`in vec3 vW,vN,vB; in vec2 vUv; void main(){ vec3 n=normalize(vN), v=normalize(uEye-vW); if(dot(n,v)<0.) n=-n; float F=.06+.94*pow(clamp(1.-dot(n,v),0.,1.),5.); vec3 r=envRefl(normalize(reflect(-v,n)+.006*(vec3(vn3(vW*.9),vn3(vW*.9+9.),vn3(vW*.9+5.))-.5))); o_=vec4(r*F*.9,clamp(F+.07,0.,1.)); }`,
+  return mat(VS_B, /* glsl */`in vec3 vW,vN,vB; in vec2 vUv; void main(){ vec3 n=normalize(vN), v=normalize(uEye-vW); if(dot(n,v)<0.) n=-n; float F=.08+.92*pow(clamp(1.-dot(n,v),0.,1.),5.); vec3 r=envRefl(normalize(reflect(-v,n)+.006*(vec3(vn3(vW*.9),vn3(vW*.9+9.),vn3(vW*.9+5.))-.5))); o_=vec4(r*F*.9,clamp(F+.20,0.,1.)); }`,
     { uC: { value: v3(...box.slice(0, 3)) }, uS: { value: v3(...box.slice(3)) } }, { transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, depthWrite: false });
 }
 export function water(box, R) {
@@ -60,7 +61,7 @@ vec3 place(out vec3 n){ vec3 p=position*uS+uC+off.xyz*uKs*2.*(iR.w-1.); float h=
 export function plant(slot, u) {
   const [d, l, tr, flat] = PAL[slot], hz = /leaf|needle|bark/.test(slot);
   return mat(PLANT + /* glsl */`out vec3 vA,vS,vW; void main(){ vec3 n; vec3 w=place(n); vW=w; vec3 v=normalize(uEye-w); if(dot(n,v)<0.) n=-n; float t=nt.w*2.*${flat ? '1.' : '(iR.z*.25+.72)'}; vec3 c=mix(vec3(${d}),vec3(${l}),clamp((t-.25)/.75,0.,1.)); float nl=dot(n,uSunDir);
-  float t2=nt.w*2.; float occ=max(iE.x,.12)*mix(1.,clamp(t2*t2*1.05,.10,1.1),${flat ? '.3' : '.85'}); vec3 amb=mix(irr(n),irr(vec3(0,0,1)),.35)*occ*${flat ? '.8' : '.66'}+uSunE*max(uSunDir.z,0.)*iE.y*.12*occ+uLampE*iE.z*iE.z*mix(9.,40.,iE.y); vA=c*amb/PI; vS=uSunE*mix(${flat ? '1.' : '.90'},.18,iE.y)/PI*(c*max(nl,0.)*${(1 - tr).toFixed(2)}+mix(c,vec3(${l})*vec3(1.6,1.7,.8),.5)*max(-nl,0.)*${tr.toFixed(2)}*1.15); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
+  float t2=nt.w*2.; float occ=max(iE.x,.12)*mix(1.,clamp(t2*t2*1.05,.10,1.1),${flat ? '.3' : '.85'}); vec3 amb=mix(irr(n),irr(vec3(0,0,1)),.35)*occ*${flat ? '.8' : '.66'}*mix(1.,mix(.60,.5,uWash),iE.y)+uSunE*max(uSunDir.z,0.)*iE.y*.06*occ+uLampE*iE.z*iE.z*mix(9.,40.,iE.y); vA=c*amb/PI; vS=uSunE*mix(${flat ? '1.' : '.90'},mix(.28,.09,uWash),iE.y)/PI*(c*max(nl,0.)*${(1 - tr).toFixed(2)}+mix(c,vec3(${l})*vec3(1.6,1.7,.8),.5)*max(-nl,0.)*${tr.toFixed(2)}*1.15); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
     `in vec3 vA,vS,vW; void main(){ vec3 c=max(vA+vS*shadowAt(vW,uSunDir),0.); o_=vec4(${hz ? 'hazed(c,vW)' : 'c'},1.); }`, u);
 }
 export const plantDepth = u => mat(PLANT + `void main(){ vec3 n; gl_Position=projectionMatrix*viewMatrix*vec4(place(n),1.); }`, `void main(){ o_=vec4(1.); }`, u, { colorWrite: false });
@@ -75,7 +76,7 @@ void main(){ float a=iP.z; mat2 m=a<.5?mat2(1,0,0,1):a<1.5?mat2(0,1,-1,0):a<2.5?
 
 // ---------------------------------------------------------------- sky and final print
 export const skyMat = () => mat(`out vec3 vD; uniform mat4 uInv; void main(){ vec4 a=uInv*vec4(position.xy,1.,1.); vD=a.xyz/a.w-uEye; gl_Position=vec4(position.xy,1.,1.); }`, /* glsl */`in vec3 vD;
-void main(){ vec3 d=normalize(vD); vec3 s=skyClear(vec3(d.xy,max(d.z,0.))); float h=max(d.z,0.)+.10; vec2 p=d.xy/h; p=mat2(.825,.565,-.565,.825)*p*vec2(1.,1.)+vec2(uTime*.0025,0.); p*=vec2(.55,1.35)*.72; vec2 w=vec2(fbm(p*1.3+4.),fbm(p*1.3+11.))-.5; float f=fbm(p+w*1.1+2.7); f=smoothstep(uCloudCov+.02,uCloudCov+.33,f)*mix(.12,.80,smoothstep(.0,.17,d.z));
+void main(){ vec3 d=normalize(vD); vec3 s=skyClear(vec3(d.xy,max(d.z,0.)))*uSkyDeep; float h=max(d.z,0.)+.10; vec2 p=d.xy/h; p=mat2(.825,.565,-.565,.825)*p*vec2(1.,1.)+vec2(uTime*.0025,0.); p*=vec2(.55,1.35)*.72; vec2 w=vec2(fbm(p*1.3+4.),fbm(p*1.3+11.))-.5; float f=fbm(p+w*1.1+2.7); f=smoothstep(uCloudCov+.02,uCloudCov+.33,f)*mix(.12,.80,smoothstep(.0,.17,d.z));
   float tw=pow(max(dot(d,uSunDir),0.),3.); vec3 c=mix(s,uCloud*(tw*.9+.55),f); float on=step(1e-4,dot(uSunE,vec3(1.))); float m=dot(d,uSunDir); c+=uSunE*on*(smoothstep(.99994,.99998,m)*60.+pow(max(m,0.),1500.)*.35+pow(max(m,0.),90.)*.035)*(1.-f*.8);
   if(uStars>0.){ vec3 q=d*95.; vec3 i=floor(q); vec3 j=fract(q)-.5; float r=h31(i); vec3 o=vec3(h31(i+3.),h31(i+5.),h31(i+8.))-.5; c+=vec3(.8,.88,1.)*step(.93,r)*smoothstep(.09,.02,length(j-o*.7))*uStars*.12*(1.-f)*smoothstep(.02,.2,d.z); }
   vec3 g=irr(vec3(0,0,1))*vec3(.03,.055,.014); c=mix(c,mix(uHaze,g,.4),smoothstep(0.,-.02,d.z)); o_=vec4(c,1.); }`, { uInv: { value: new THREE.Matrix4() } }, { depthWrite: false, depthTest: false });

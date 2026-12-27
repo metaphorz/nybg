@@ -14,9 +14,9 @@ button,select{font:inherit;color:inherit;background:none;border:1px solid var(--
 #acts{display:flex;gap:8px;margin-top:11px;white-space:nowrap}
 #arc{display:block;width:100%;height:auto;touch-action:none;cursor:ew-resize;overflow:visible}
 .hz{stroke:var(--soft);stroke-width:1}.up{fill:none;stroke:var(--sun);stroke-width:2.4}.dn{fill:none;stroke:var(--soft);stroke-width:1.2}.hr{font-size:11.5px;text-anchor:middle;fill:var(--soft)}.no{font:15px Cardo,serif;text-anchor:middle;fill:var(--ink)}.hit{fill:transparent}.pt{fill:var(--paper);stroke:var(--ink);stroke-width:1.4}.dot{cursor:pointer;outline:none}.dot:hover .pt,.dot:focus-visible .pt{fill:var(--sun)}.dot.on .pt{fill:var(--ink)}.sun{fill:var(--sun);stroke:var(--paper);stroke-width:2;pointer-events:none}.sun.night{fill:var(--ink)}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}#set label{color:var(--ink)}#set b{font:400 19px/1 Cardo,serif;font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}#set label{color:var(--ink)}#wr{margin-top:6px}#set b{font:400 19px/1 Cardo,serif;font-variant-numeric:tabular-nums}
 .sl{position:relative;height:30px;display:flex;align-items:center}.sl::before,.sl i{content:"";position:absolute;left:0;height:3px;border-radius:2px;background:var(--line);width:100%}.sl i{background:var(--sun);width:0}
-#detail{appearance:none;-webkit-appearance:none;position:relative;width:100%;height:30px;background:none;cursor:pointer}#detail::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ink);border:2px solid var(--paper)}#detail::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--ink);border:2px solid var(--paper)}
+#detail,#wash{appearance:none;-webkit-appearance:none;position:relative;width:100%;height:30px;background:none;cursor:pointer}#detail::-webkit-slider-thumb,#wash::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--ink);border:2px solid var(--paper)}#detail::-moz-range-thumb,#wash::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--ink);border:2px solid var(--paper)}
 #hold{padding:2px 6px;min-height:30px}#note{color:var(--soft);font-size:12.5px;margin-top:7px;min-height:1.4em}#read{margin-top:7px}
 #more{display:none}#hide{position:fixed;right:16px;top:max(14px,env(safe-area-inset-top));background:rgb(227 234 230/.86);border:0}.noui #hide{display:none}.ready.noui #load{display:none}.bare #panel{opacity:0;pointer-events:none}
 #go{display:none;position:fixed;right:18px;bottom:calc(var(--ph,250px) + 24px);width:74px;height:74px;border-radius:50%;background:rgb(227 234 230/.9);touch-action:none}
@@ -32,6 +32,7 @@ button,select{font:inherit;color:inherit;background:none;border:1px solid var(--
  <svg id="arc" viewBox="0 0 600 128" role="group"></svg>
  <div id="set"><div class="row"><label for="detail">Maximum detail</label><b id="dv"></b></div><div class="sl"><i id="used"></i><input id="detail" type="range" min="0" max="100" step="1"></div>
   <div class="row"><label for="hold">Hold frame rate</label><select id="hold"><option value="12">12 fps</option><option value="30">30 fps</option><option value="60">60 fps</option><option value="120">120 fps</option><option value="0">Off</option></select></div>
+  <div class="row" id="wr"><label for="wash">Roof whitewash</label><b id="wv"></b></div><div class="sl"><input id="wash" type="range" min="0" max="100" value="100" step="1"></div>
   <p class="row" id="read"><span><b id="fps">–</b> fps</span><span><b id="tris">–</b> million triangles</span></p><p id="note"></p></div>
 </section>
 <div id="load"><h1>One Day at<br>the Conservatory</h1><p>Opening the glasshouse, 8 MB</p><div id="bar"><i></i></div><p id="err">This page needs WebGL 2 and a current browser. Try the latest Safari, Chrome, Edge or Firefox.</p></div>

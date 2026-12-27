@@ -51,6 +51,7 @@ export function goto(id, jump) {
 }
 export const setTime = t => { S.time = clamp(t, 4.6, 21.8); S.dirty = true; };
 export const setDetail = v => { S.maxDetail = v; S.q = S.hold ? min(S.q, v) : v; S.dirtySh = true; ceiling = 1; };
+export const setWash = v => { U.uWash.value = v; };
 export const setHold = f => { S.hold = f; if (!f) S.q = S.maxDetail; ceiling = 1; };
 export function setWalk(on) { if (S.walk === on) return; S.walk = on; if (on) { S.eye.z = groundZ(S.eye.x) + 1.65; S.pitch = clamp(S.pitch, -.35, .35); S.lens = 22; } ui?.walk(on); }
 
@@ -98,7 +99,7 @@ function frame(w, h) {
     water_.uReflM.value.multiplyMatrices(BIAS, cam.projectionMatrix).multiply(cam.matrixWorldInverse);
   }
   renderer.setRenderTarget(post.main); renderer.clear(); drawSky(cam.projectionMatrix, cam.matrixWorldInverse); renderer.render(scene, cam);
-  S.ev += ((inn && sky.elev > -2 ? .55 : 0) - S.ev) * (S.snap ? 1 : .06); S.snap = false; renderer.setPixelRatio(1); renderer.setSize(W, H, false); post.print(sky.L, S.ev - lerp(.40, .62, sst(8, 30, sky.elev)), q > .1 ? sky.L.lamps * .42 : 0); S.tris = renderer.info.render.triangles;
+  S.ev += ((inn && sky.elev > -2 ? lerp(1.5, 1.75, U.uWash.value) : 0) - S.ev) * (S.snap ? 1 : .06); S.snap = false; renderer.setPixelRatio(1); renderer.setSize(W, H, false); post.print(sky.L, S.ev - lerp(.40, .62, sst(8, 30, sky.elev)), q > .1 ? sky.L.lamps * .42 : 0); S.tris = renderer.info.render.triangles;
 }
 
 // ------------------------------------------------------------------ hold a frame rate by moving detail under the ceiling the slider sets
@@ -131,8 +132,8 @@ function build(p) {
 }
 (async () => {
   const [b, s, l] = await Promise.all(['building', 'sky', 'lawn'].map(n => load(n, prog))); sky = new Sky(s); build(b); plants = new Plants(scene, shadowScene); grass = new Grass(scene, l);
-  ui = new UI({ S, goto, setTime, setDetail, setHold, setWalk, walkPush });
-  if (qs.get('ui') === '0') document.body.classList.add('bare', 'noui'); if (qs.has('q')) { S.hold = 0; S.maxDetail = S.q = +qs.get('q'); ui.sync(); } goto(+(qs.get('view') || 2), true); if (qs.has('lens')) S.lens = +qs.get('lens'); if (qs.has('pitch')) S.pitch = +qs.get('pitch'); if (qs.has('t')) setTime(+qs.get('t')); S.snap = true;
+  ui = new UI({ S, goto, setTime, setDetail, setHold, setWash, setWalk, walkPush });
+  if (qs.get('ui') === '0') document.body.classList.add('bare', 'noui'); if (qs.has('wash')) { setWash(+qs.get('wash')); const w = document.querySelector('#wash'); w.value = qs.get('wash') * 100; w.dispatchEvent(new Event('input')); } if (qs.has('q')) { S.hold = 0; S.maxDetail = S.q = +qs.get('q'); ui.sync(); } goto(+(qs.get('view') || 2), true); if (qs.has('cam')) { const p = pose({ cam: qs.get('cam').split(',').map(Number), tgt: (qs.get('tgt') || '0,0,30').split(',').map(Number), lens: 30, time: 12 }); S.eye.copy(p.eye); Object.assign(S, { yaw: p.yaw, pitch: p.pitch, dist: p.dist, view: null }); } if (qs.has('lens')) S.lens = +qs.get('lens'); if (qs.has('pitch')) S.pitch = +qs.get('pitch'); if (qs.has('t')) setTime(+qs.get('t')); S.snap = true;
   const rest = (async () => { for (const n of ['plants_court', 'plants_glass', 'plants_trees']) { plants.add(await load(n, prog)); S.dirtySh = true; } })();
   if (qs.has('still')) { await rest; const n = +(qs.get('still') || 1); U.uTime.value = 3; for (let i = 0; i < n; i++) { S.snap = true; frame(innerWidth, innerHeight); } renderer.getContext().finish(); ui.stats({ ...S, fps: 0 }); document.body.classList.add('ready'); window.DONE = { tris: S.tris, q: S.q }; return; }
   requestAnimationFrame(t => { last = t / 1000; document.body.classList.add('ready'); requestAnimationFrame(tick); }); await rest; document.body.classList.add('full');

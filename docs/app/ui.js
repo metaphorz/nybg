@@ -14,6 +14,7 @@ export class UI {
     let drag = false; const at = e => { const r = s.getBoundingClientRect(); return T0 + ((e.clientX - r.left) / r.width * 600 - 14) / 572 * (T1 - T0); };
     s.addEventListener('pointerdown', e => { if (e.target.closest('.dot')) return; drag = true; s.setPointerCapture(e.pointerId); api.setTime(at(e)); S.view = null; S.playing = false; }); s.addEventListener('pointermove', e => drag && api.setTime(at(e))); for (const n of ['pointerup', 'pointercancel']) s.addEventListener(n, () => drag = false);
     $('#detail').addEventListener('input', e => { api.setDetail(e.target.value / 100); this.sync(); });
+    const W = $('#wash'), wash = () => { const v = W.value / 100; api.setWash(v); $('#wv').textContent = v > .97 ? 'Summer white' : v < .03 ? 'Washed clear' : Math.round(v * 100) + '%'; }; W.addEventListener('input', wash); wash();
     $('#hold').addEventListener('change', e => { api.setHold(+e.target.value); this.sync(); });
     $('#play').addEventListener('click', () => { S.playing = !S.playing; S.tween = null; S.view = null; }); $('#walk').addEventListener('click', () => { S.view = null; S.tween = null; api.setWalk(!S.walk); });
     const f = $('#go'), stop = () => api.walkPush(0); f.addEventListener('pointerdown', e => { f.setPointerCapture(e.pointerId); api.walkPush(1); }); for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) f.addEventListener(n, stop); f.addEventListener('contextmenu', e => e.preventDefault());

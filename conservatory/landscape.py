@@ -39,6 +39,10 @@ def hard(b):
     for s in (-1,1):
         for (x0,y0,x1,y1) in ((-14.5,46,14.5,168),(-42,195,42,223),(-25,168,25,251),(-119,195,-42,222),(-167,185,-119,233),(-161,82,-125,185)):
             lo, hi = sorted((s*y0, s*y1)); b.box('floor', (x0,lo,-.4), (x1,hi,.08))
+        for x in (-1, 1):                                                 # raised beds along the glass, as in the real ranges
+            lo, hi = sorted((s*50, s*166)); xs = sorted((x*7.2, x*13.2)); b.box('stone', (xs[0],lo,0), (xs[1],hi,2.5)); b.box('soil', (xs[0]+.3,lo+.3,2.4), (xs[1]-.3,hi-.3,2.7))
+            lo, hi = sorted((s*96, s*184)); xs = sorted((-143+x*10.8, -143+x*17.)); b.box('stone', (xs[0],lo,0), (xs[1],hi,2.5)); b.box('soil', (xs[0]+.3,lo+.3,2.4), (xs[1]-.3,hi-.3,2.7))
+            ys = sorted((s*(208.4+x*6.6), s*(208.4+x*12.2))); b.box('stone', (-118,ys[0],0), (-43,ys[1],2.5)); b.box('soil', (-117.7,ys[0]+.3,2.4), (-43.3,ys[1]-.3,2.7))
     # palm house beds: a ring and four quadrants round a small pool
     b.lathe('granite', [(7.6,.1),(7.6,1.5),(9.,1.5),(9.,.1)], (0,0,0), 40); b.lathe('water', [(0,1.1),(7.6,1.1)], (0,0,0), 40)
     for q in range(4):
@@ -121,12 +125,14 @@ def build(coll, mats):
     # --- under glass: the other houses
     mix = ['under','banana','under','potred','potgold','potpink','bush0']
     for s in (-1,1):
-        for y in np.arange(54, 166, 6.): 
-            for x in (-9.5, 9.5): put(mix[g.integers(7)], x+g.uniform(-1,1), s*y, .2, scale=g.uniform(.6,.95))
-        for x in np.arange(-114, -44, 6.):
-            for y in (199.5, 217): put(mix[g.integers(7)], x, s*y, .2, scale=g.uniform(.6,.9))
-        for y in np.arange(92, 184, 6.):
-            for x in (-155.5, -143, -130.5): put(mix[g.integers(7)], x+g.uniform(-1,1), s*y, .2, scale=g.uniform(.6,.95))
+        tall = ['under','under','bush0','under','bush1','potpink','potgold']
+        for y in np.arange(53, 165, 3.6):
+            for x in (-10., 10.): put(tall[g.integers(7)], x+g.uniform(-.5,.5), s*y, 2.6, scale=g.uniform(1.0,1.45))
+        for x in np.arange(-115, -45, 3.6):
+            for y in (199., 217.8): put(tall[g.integers(7)], x, s*y, 2.6, scale=g.uniform(1.0,1.4))
+        for y in np.arange(98, 183, 3.6):
+            for x in (-156.5, -129.5): put(tall[g.integers(7)], x+g.uniform(-.5,.5), s*y, 2.6, scale=g.uniform(1.0,1.45))
+        for y in np.arange(92, 184, 7.): put(mix[g.integers(7)], -143+g.uniform(-1,1), s*y, .2, scale=g.uniform(.6,.95))
         for x, y in [(0,232),(0,186),(24,209),(-24,209),(13,222),(-13,196),(13,196),(-13,222)]: put('palm2' if x*y == 0 else 'fanpalm', x, s*y, .1, scale=.95 if x*y == 0 else .8)
         for x in np.arange(-36, 37, 7.):
             for y in (201, 217): put(mix[g.integers(7)], x, s*y, .2, scale=.85)

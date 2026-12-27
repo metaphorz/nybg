@@ -49,18 +49,18 @@ def glass_roof(name, clear=.20, body=(.80,.90,.90)):
     cell = n('CombineXYZ', {0: math_(n, 'FLOOR', u), 1: math_(n, 'FLOOR', v)}).outputs[0]; wn = n('TexWhiteNoise', {'Vector': cell}, noise_dimensions='2D')
     r = wn.outputs['Value']; streak = n('TexNoise', {'Vector': n('Mapping', {'Vector': uv, 'Scale': (1.3, .12, 1)}).outputs[0], 'Scale': 2.2, 'Detail': 4.}).outputs[0]
     lap = math_(n, 'LESS_THAN', math_(n, 'FRACT', v), .07)       # the lapped edge of each pane
-    k = math_(n, 'ADD', math_(n, 'MULTIPLY', r, .11), math_(n, 'MULTIPLY', streak, .45)); k = math_(n, 'ADD', k, .74)
+    k = math_(n, 'ADD', math_(n, 'MULTIPLY', r, .20), math_(n, 'MULTIPLY', streak, .70)); k = math_(n, 'ADD', k, .56)
     k = math_(n, 'SUBTRACT', k, math_(n, 'MULTIPLY', lap, .22)); col = n('Mix', {'Factor': wn.outputs['Color'], 'A': (*body, 1), 'B': (.88, .93, .94, 1)}, data_type='RGBA', factor_mode='UNIFORM').outputs[2]
     colv = n('VectorMath', {0: col, 1: k}, operation='MULTIPLY'); n.t.links.new(k, colv.inputs[1]); c = colv.outputs[0]
     bump = n('Bump', {'Height': n('TexNoise', {'Vector': cell, 'Scale': 3.1}).outputs[0], 'Strength': .04}).outputs[0]
-    body_s = mixs(n, .52, n('BsdfDiffuse', {'Color': c}).outputs[0], n('BsdfTranslucent', {'Color': c}).outputs[0])
-    s = mixs(n, math_(n, 'SUBTRACT', clear+.06, math_(n, 'MULTIPLY', r, .11)), body_s, n('BsdfTransparent', {'Color': (.9, .97, .95, 1)}).outputs[0])
+    body_s = mixs(n, .34, n('BsdfDiffuse', {'Color': c}).outputs[0], n('BsdfTranslucent', {'Color': c}).outputs[0])
+    s = mixs(n, math_(n, 'MULTIPLY', clear, math_(n, 'ADD', .4, math_(n, 'MULTIPLY', r, 1.2))), body_s, n('BsdfTransparent', {'Color': (.9, .97, .95, 1)}).outputs[0])
     fr = n('Fresnel', {'IOR': 1.5}).outputs[0]; s = mixs(n, math_(n, 'MINIMUM', fr, .75), s, n('BsdfGlossy', {'Roughness': .10, 'Normal': bump}).outputs[0]); out(n, s); return m
 
 def glass_clear(name):
     m, n = new(name); fr = n('Fresnel', {'IOR': 1.65}).outputs[0]
     f = math_(n, 'MULTIPLY', fr, math_(n, 'SUBTRACT', 1., n('LightPath').outputs['Is Shadow Ray']))
-    out(n, mixs(n, f, n('BsdfTransparent', {'Color': (.86, .93, .91, 1)}).outputs[0], n('BsdfGlossy', {'Roughness': .02}).outputs[0])); return m
+    out(n, mixs(n, f, n('BsdfTransparent', {'Color': (.74, .81, .79, 1)}).outputs[0], n('BsdfGlossy', {'Roughness': .02}).outputs[0])); return m
 
 def water():
     m, n = new('water'); p = n('NewGeometry').outputs['Position']; h = n('TexNoise', {'Vector': p, 'Scale': 1.4, 'Detail': 3.}).outputs[0]
@@ -86,7 +86,7 @@ def make_all():
     M = dict(white=principled('white', (.80,.82,.81), .42, (1.2,.93)), stone=principled('stone', (.50,.44,.37), .85, (3.,.72), .4), stone_cap=principled('stone_cap', (.62,.57,.51), .7, (6.,.86), .2),
         iron=principled('iron', (.13,.14,.14), .5), terracotta=principled('terracotta', (.45,.17,.085), .75, (4.,.75)), soil=principled('soil', (.045,.032,.024), .95, (5.,.6), .6),
         granite=principled('granite', (.56,.47,.41), .6, (22.,.78), .1), floor=principled('floor', (.33,.30,.27), .8, (3.,.8)),
-        roof_glass=glass_roof('roof_glass', .20), dome_glass=glass_roof('dome_glass', .13, (.86,.92,.92)), frost_glass=glass_roof('frost_glass', .30, (.62,.80,.78)), clear_glass=glass_clear('clear_glass'), water=water(), paving=paving(), lawn=lawn(),
+        roof_glass=glass_roof('roof_glass', .035), dome_glass=glass_roof('dome_glass', .03, (.86,.92,.92)), frost_glass=glass_roof('frost_glass', .07, (.80,.92,.88)), clear_glass=glass_clear('clear_glass'), water=water(), paving=paving(), lawn=lawn(),
         bark=principled('bark', (.10,.075,.055), .9, (6.,.5), .5), leaf=leaf('leaf', (.016,.045,.008), (.115,.225,.034), hz=True), leaf2=leaf('leaf2', (.024,.062,.010), (.165,.275,.042), hz=True), needle=leaf('needle', (.010,.028,.015), (.055,.115,.050), .15, hz=True),
         hedge=leaf('hedge', (.018,.050,.008), (.115,.235,.028)), tropic=leaf('tropic', (.022,.075,.012), (.145,.33,.050), .4, .3), pad=leaf('pad', (.055,.135,.022), (.23,.40,.060), .25, .3), lotus=leaf('lotus', (.045,.125,.035), (.18,.36,.090), .35, .4), reed=leaf('reed', (.030,.085,.013), (.17,.32,.045), .35), turf=leaf('turf', (.064,.135,.020), (.165,.285,.044), .35, .6),
         purple=leaf('purple', (.035,.008,.025), (.16,.035,.10), .3), agave=leaf('agave', (.05,.09,.06), (.25,.36,.24), .15),

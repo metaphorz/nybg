@@ -12,7 +12,8 @@ Everything is Python. No downloaded models, textures or photographs are used: gl
 
 - **Maximum detail** runs from about 0.8 million to over 50 million triangles per frame, and brings in more leaves, more grass, sharper shadows, mirrored pools and supersampling as it rises.
 - **Hold frame rate** lowers detail below that maximum only as far as needed to keep 12, 30, 60 or 120 fps. Switch it off to run the slider setting flat out.
-- `?view=4&q=0.8` opens a view at a fixed detail.
+- **Roof whitewash** runs from the white summer coat to clear glass. The Garden [sprays the roof in late spring and washes it off in early autumn](https://www.nybg.org/blogs/plant-talk/tag/whitewash/), so both looks are real; the scene is dated 15 July, so white is the default. Both ends were matched to dated photographs: [July 2017](https://commons.wikimedia.org/wiki/File:NYBG_conservatory_NY2.jpg) and [October 2016](https://commons.wikimedia.org/wiki/File:New_York_Botanical_Garden_October_2016_004.jpg).
+- `?view=4&q=0.8` opens a view at a fixed detail; add `&wash=0` for the clear roof.
 
 There is no build step: `docs/` is plain ES modules. To run it locally, `python -m http.server -d docs` and open http://localhost:8000.
 

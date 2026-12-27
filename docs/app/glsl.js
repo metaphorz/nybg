@@ -1,7 +1,7 @@
 // Shared GLSL. Units follow the Blender scene: radiance out = albedo/pi * irradiance.
 export const COMMON = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2DShadow;
-uniform vec3 uSunDir, uSunE, uLampE, uHaze, uCloud, uEye; uniform float uHazeLen, uTime, uCloudCov, uStars, uSkyAz; uniform vec3 uSH[9];
+uniform vec3 uSunDir, uSunE, uLampE, uHaze, uCloud, uEye; uniform vec3 uSkyDeep; uniform float uWash, uHazeLen, uTime, uCloudCov, uStars, uSkyAz; uniform vec3 uSH[9];
 uniform sampler2D uSkyTex; uniform sampler2DShadow uSh0, uSh1; uniform mat4 uShM0, uShM1; uniform float uShTexel0, uShTaps, uShSoft;
 #define PI 3.14159265
 vec3 octDecode(vec2 e){ vec3 n=vec3(e,1.-abs(e.x)-abs(e.y)); if(n.z<0.) n.xy=(1.-abs(n.yx))*vec2(n.x>=0.?1.:-1.,n.y>=0.?1.:-1.); return normalize(n); }
@@ -14,7 +14,7 @@ float fbm(vec2 p){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*vn(p); p=mat2(1.6
 float fbm3(vec3 p){ float a=.5,s=0.; for(int i=0;i<4;i++){ s+=a*vn3(p); p=p*2.03+7.1; a*=.5; } return s; }
 vec3 skyClear(vec3 d){ float az=atan(d.x,d.y)-uSkyAz; az=abs(mod(az+PI,2.*PI)-PI)/PI; float z=asin(clamp(d.z,0.,1.))/(PI*.5); return texture(uSkyTex,vec2(mix(.5/64.,63.5/64.,az),mix(.5/32.,31.5/32.,z))).rgb; }
 // cheap surroundings for reflections: sky above, tree belt at the horizon, lawn below
-vec3 envRefl(vec3 d){ vec3 s=skyClear(vec3(d.xy,max(d.z,.02))); s=mix(s,uCloud*1.05,.28*smoothstep(.0,.25,d.z)); vec3 g=irr(vec3(0,0,1))*vec3(.026,.052,.012)+uSunE*max(uSunDir.z,0.)*vec3(.015,.030,.006); float t=vn(vec2(atan(d.x,d.y)*14.,2.))*.06+.10; return mix(g,s,smoothstep(t-.03,t+.03,d.z)); }
+vec3 envRefl(vec3 d){ vec3 s=skyClear(vec3(d.xy,max(d.z,.02)))*uSkyDeep; s=mix(s,uCloud*1.05,.28*smoothstep(.0,.25,d.z)); vec3 g=irr(vec3(0,0,1))*vec3(.026,.052,.012)+uSunE*max(uSunDir.z,0.)*vec3(.015,.030,.006); float t=vn(vec2(atan(d.x,d.y)*14.,2.))*.06+.10; return mix(g,s,smoothstep(t-.03,t+.03,d.z)); }
 `;
 export const SHADOW = /* glsl */`
 float shTap(sampler2DShadow t, vec3 p){ return texture(t,p); }
