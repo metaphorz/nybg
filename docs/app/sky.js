@@ -18,7 +18,7 @@ export class Sky {
     const up = Math.min(1, Math.max(0, (el + .6) / 1.6)), B = beam(el).map(v => v * 4.6 * L.sunGain * up);
     U.uSunDir.value.set(...d); U.uSunE.value.set(...B); U.uSkyAz.value = Math.atan2(d[0], d[1]); U.uCloud.value.set(...L.cloud); U.uHaze.value.set(...L.haze); U.uHazeLen.value = L.hazeLen;
     const hi = Math.min(1, Math.max(0, (el - 8) / 17)); U.uSkyDeep.value.set(1 - .52 * hi, 1 - .42 * hi, 1 - .26 * hi); // the darker blue of a clear midday, as photographs show it
-    U.uLampE.value.set(1, .56, .23).multiplyScalar(.27 * L.lamps); U.uStars.value = Math.min(1, Math.max(0, (-el - 4) / 4));
+    U.uLampE.value.set(1, .66, .33).multiplyScalar(.27 * L.lamps); U.uStars.value = Math.min(1, Math.max(0, (-el - 4) / 4));
     // ambient light: project sky, thin cloud and lawn bounce onto spherical harmonics
     const S = Array.from({ length: 9 }, () => [0, 0, 0]), Up = [0, 0, 0], K = [.282095 ** 2 * Math.PI, ...Array(3).fill(.488603 ** 2 * 2.0944), 1.092548 ** 2 * .785398, 1.092548 ** 2 * .785398, .315392 ** 2 * .785398, 1.092548 ** 2 * .785398, .546274 ** 2 * .785398];
     const add = (x, y, z, c, dw) => { const Y = [1, y, z, x, x * y, y * z, 3 * z * z - 1, x * z, x * x - y * y]; for (let m = 0; m < 9; m++) for (let q = 0; q < 3; q++) S[m][q] += c[q] * Y[m] * dw; };

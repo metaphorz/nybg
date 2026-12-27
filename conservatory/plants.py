@@ -81,6 +81,35 @@ def hedge(seed, L=3., w=1.7, h=1.5, n=9000):
     x0,x1,y0,y1=-L/2,L/2,-w/2+.07,w/2-.07; V=[(x0,y0,0),(x1,y0,0),(x1,y1,0),(x0,y1,0),(x0,y0,h-.06),(x1,y0,h-.06),(x1,y1,h-.06),(x0,y1,h-.06)]
     p.add(V,[(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],0,.3); return p
 
+def hedge_block(seed, L, w, h, per=640, leaf=1.):
+    """Clipped hedge with leaves on all five faces (metres); per = leaves per square metre."""
+    r = np.random.default_rng(seed); p = Plant()
+    for A, o, a, b, N in ((L*w,(0,0,h),(L,0,0),(0,w,0),(0,0,1)), (L*h,(0,-w/2,h/2),(L,0,0),(0,0,h),(0,-1,0)), (L*h,(0,w/2,h/2),(L,0,0),(0,0,h),(0,1,0)), (w*h,(-L/2,0,h/2),(0,w,0),(0,0,h),(-1,0,0)), (w*h,(L/2,0,h/2),(0,w,0),(0,0,h),(1,0,0))):
+        n = max(8, int(A*per)); N = np.array(N, float); P = np.array(o, float)+r.uniform(-.5,.5,n)[:,None]*np.array(a, float)+r.uniform(-.5,.5,n)[:,None]*np.array(b, float)+N*r.normal(0,.045,n)[:,None]
+        P[:,2] = np.maximum(P[:,2], .02); p.cards(P, N*.7+r.normal(size=(n,3))*.6, r.normal(size=(n,3)), leaf*r.uniform(.07,.13,n), leaf*.055, 0, r.uniform(.6,1.15,n)*(.75+.25*P[:,2]/h))
+    e = .06; x, y = L/2-e, w/2-e; V = [(-x,-y,0),(x,-y,0),(x,y,0),(-x,y,0),(-x,-y,h-e),(x,-y,h-e),(x,y,h-e),(-x,y,h-e)]
+    p.add(V,[(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)],0,.42); return p
+
+def cone(seed, h=1.9, w=.95, n=3000):
+    """Clipped conical evergreen."""
+    r = np.random.default_rng(seed); p = Plant(); p.tube([[0,0,0],[0,0,h*.5],[0,0,h*.9]], [.05,.04,.015], 6); q = 1-np.sqrt(r.random(n)); a = r.uniform(0,2*pi,n); u = np.stack([np.cos(a),np.sin(a),np.zeros(n)],1); rad = w/2*(1-q)**.85*np.minimum(1,(q+.04)*9)**.5
+    P = u*(rad*r.uniform(.72,1.05,n))[:,None]+np.array([0,0,1])*(.12+q*(h-.12))[:,None]; p.cards(P, u+r.normal(size=(n,3))*.45+[0,0,.5], r.normal(size=(n,3)), r.uniform(.07,.14,n), .045, 0, r.uniform(.55,1.1,n)); return p
+
+def platters(seed, R=2.4, n=6):
+    """Victoria water-lily: rimmed platters up to six feet across, with a few white or pink flowers."""
+    r = np.random.default_rng(seed); p = Plant(); done = []
+    for _ in range(400):
+        if len(done) >= n: break
+        a, q = r.uniform(0,2*pi), math.sqrt(r.random())*R; s = r.uniform(.50,.92); c = (math.cos(a)*q, math.sin(a)*q)
+        if any(math.hypot(c[0]-d[0],c[1]-d[1]) < s+d[2]+.06 for d in done): continue
+        done.append((*c,s)); m = 36; t = np.linspace(0,2*pi,m+1); wob = 1+.012*np.sin(5*t+a); rows = [(0,.02,.95),(.35,.022,1.),(.70,.02,1.02),(.965,.02,1.05),(1.0,.05,.80),(1.015,.14*s**.5,.72)]
+        V = [(c[0]+s*k*w*math.cos(x), c[1]+s*k*w*math.sin(x), z) for k,z,_ in rows for x,w in zip(t,wob)]; F = [(i*(m+1)+j,(i+1)*(m+1)+j,(i+1)*(m+1)+j+1,i*(m+1)+j+1) for i in range(3) for j in range(m)]; G = [(i*(m+1)+j,(i+1)*(m+1)+j,(i+1)*(m+1)+j+1,i*(m+1)+j+1) for i in (3,4) for j in range(m)]
+        T = np.repeat([k[2] for k in rows], m+1)*r.uniform(.85,1.12); p.add(V,F,0,T); p.add(V,G,1,T)
+        for k in range(12):                                      # ribs that quilt the leaf
+            x = 2*pi*k/12+a; o = np.array([c[0],c[1],.024]); u = np.array([math.cos(x),math.sin(x),0]); v = np.array([-u[1],u[0],0])*.006; p.add([o-v,o+u*s*.95-v*.6,o+u*s*.95+v*.6,o+v],[(0,1,2,3)],0,.62)
+    for i in range(3): a, q = r.uniform(0,2*pi), R*r.uniform(.5,1.05); bloom(p,(math.cos(a)*q,math.sin(a)*q,.10),.16,r,2,((7,.35,1.),(9,.8,1.),(9,1.25,.95)),.40)
+    return p
+
 def grass_clump(seed, h=1.5, rad=.7, n=420, w=.02):
     r = np.random.default_rng(seed); p = Plant(); a=r.uniform(0,2*pi,n); q=np.sqrt(r.random(n))*rad; B=np.stack([np.cos(a)*q,np.sin(a)*q,np.zeros(n)],1); H=h*r.uniform(.55,1.1,n)
     lean=np.stack([np.cos(a),np.sin(a),np.zeros(n)],1)*(q/rad*.35+.08)[:,None]+r.normal(size=(n,3))*[.12,.12,0]; U=unit(r.normal(size=(n,3))*[1,1,0]); k=5

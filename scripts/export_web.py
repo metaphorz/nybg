@@ -36,7 +36,7 @@ plants.Plant.cards = _cards
 S = scene.create()
 
 # ---------------------------------------------------------------- gather meshes, tessellating the broad flat ones
-TESS = {'paving': 1.5, 'granite': 1.5, 'soil': 1.5, 'floor': 1.5, 'lawn': 6., 'stone': 1.2, 'stone_cap': 1.5}
+TESS = {'paving': 1.5, 'granite': 1.5, 'soil': 1.5, 'floor': 1.5, 'lawn': 6., 'stone': 1.2, 'stone_cap': 1.5, 'limestone': 1.5, 'gravel': 1.5}
 def arrays(me):
     nv, nl, nf = len(me.vertices), len(me.loops), len(me.polygons); V = np.empty(nv*3, np.float32); me.vertices.foreach_get('co', V); V = V.reshape(-1, 3).astype(float)
     L = np.empty(nl, np.int32); me.loops.foreach_get('vertex_index', L); T = np.empty(nf, np.int32); me.polygons.foreach_get('loop_total', T); assert (T == 4).all(); N = np.empty(nl*3, np.float32); me.corner_normals.foreach_get('vector', N)
@@ -58,7 +58,7 @@ for o in bpy.data.objects:
 def tri(keys): Q = np.concatenate([M[k][0] for k in keys]).astype(np.float32); return Q[:, [0,1,2,0,2,3]].reshape(-1, 3, 3)
 GL = {'roof_glass','dome_glass','frost_glass'}
 def world(f): s = rtcs.EmbreeScene(); TriangleMesh(s, tri([k for k in M if f(k[1])])); return s
-OPQ, GLS, WALL = world(lambda m: m not in GL | {'clear_glass'}), world(lambda m: m in GL), world(lambda m: m in GL | {'stone','granite'})
+OPQ, GLS, WALL = world(lambda m: m not in GL | {'clear_glass'}), world(lambda m: m in GL), world(lambda m: m in GL | {'stone','granite','limestone'})
 def hit(s, o, d, far=400.): return s.run(o.astype(np.float32), d.astype(np.float32), query='OCCLUDED', dists=np.full(len(o), far, np.float32)) != -1
 LAMPS = np.array([[*o.location, o.data['base']] for o in bpy.data.objects if o.type == 'LIGHT' and 'base' in o.data])
 rng = np.random.default_rng(1)
@@ -80,13 +80,13 @@ LMAX = 40.; enc = lambda E: np.round(np.sqrt(np.clip(E/LMAX, 0, 1))*255).astype(
 if 'building' in want:
     p = Pack(); p.h['parts'] = []; p.h['lampMax'] = LMAX; t0 = time.time(); nt = 0
     for (house, mat), (Q, N, U, I_) in sorted(M.items()):
-        two = mat in GL or mat == 'clear_glass'; c = Q.mean(1, keepdims=True); I = Q+(c-Q)*.28; Pp = I.reshape(-1,3); Nn = unit(N.reshape(-1,3)); Nn = np.where((Nn[:,2:3] < -.3) & (mat in ('paving','lawn','soil','floor','water')), -Nn, Nn); far = np.linalg.norm(Pp[:, :2], axis=1) > 200
+        two = mat in GL or mat == 'clear_glass'; c = Q.mean(1, keepdims=True); I = Q+(c-Q)*.28; Pp = I.reshape(-1,3); Nn = unit(N.reshape(-1,3)); Nn = np.where((Nn[:,2:3] < -.3) & (mat in ('paving','lawn','soil','floor','water','gravel')), -Nn, Nn); far = np.linalg.norm(Pp[:, :2], axis=1) > 200
         if mat == 'water': a, g = np.ones(len(Pp)), np.zeros(len(Pp))
         elif two: a, g = np.ones(len(Pp)), np.zeros(len(Pp))
         else:
             # some generated surfaces are wound inside out: each connected surface votes for the side that sees more
             k = ~far; a, g = np.ones(len(Pp)), np.zeros(len(Pp)); a[k], g[k] = sky_vis(Pp[k]+Nn[k]*.03, Nn[k]); a2, g2 = a.copy(), g.copy(); a2[k], g2[k] = sky_vis(Pp[k]-Nn[k]*.03, -Nn[k])
-            fl = (mat in ('white','stone','stone_cap','terracotta','iron')) & np.repeat((np.bincount(I_, (a2-a).reshape(-1,4).mean(1)*(np.linalg.norm(np.cross(Q[:,2]-Q[:,0], Q[:,3]-Q[:,1]), axis=1)+1e-9)) > 0)[I_], 4); a, g = np.where(fl, a2, a), np.where(fl, g2, g); Nn = np.where(fl[:,None], -Nn, Nn)
+            fl = (mat in ('white','stone','stone_cap','limestone','terracotta','iron')) & np.repeat((np.bincount(I_, (a2-a).reshape(-1,4).mean(1)*(np.linalg.norm(np.cross(Q[:,2]-Q[:,0], Q[:,3]-Q[:,1]), axis=1)+1e-9)) > 0)[I_], 4); a, g = np.where(fl, a2, a), np.where(fl, g2, g); Nn = np.where(fl[:,None], -Nn, Nn)
         E = np.zeros(len(Pp)) if mat in ('clear_glass','water') else lamps(Pp+Nn*(0 if two else .03), Nn, two)
         qp, bb = quant(Q.reshape(-1,3)); on = octn(Nn); uv = np.round(U.reshape(-1,2)*64) if two and mat != 'clear_glass' else np.zeros((len(Pp),2))
         key = np.concatenate([qp.astype(np.int32), on.astype(np.int32), uv.astype(np.int32)], 1); _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); inv = inv.ravel(); order = np.argsort(first); rank = np.empty_like(order); rank[order] = np.arange(len(order)); inv = rank[inv]; first = first[order]

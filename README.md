@@ -38,7 +38,7 @@ Open `model/haupt_conservatory.blend` in Blender 5.3 or later to walk round it. 
 | Path | What it holds |
 |---|---|
 | `conservatory/building.py` | The eleven houses, in feet: roofs, walls, Palm Dome, entrances, steelwork |
-| `conservatory/landscape.py` | Court, lily pools, hedges, trees, planting under glass |
+| `conservatory/landscape.py` | Court, lily pools, hedges, parterres, fence, service building, trees, planting under glass |
 | `conservatory/plants.py` | Generators for palms, lotus, water lilies, trees, grass |
 | `conservatory/materials.py` | Shaders, including pane-by-pane roof glass |
 | `conservatory/sun.py` | Solar position for 40.864 N, 73.882 W |
@@ -47,24 +47,32 @@ Open `model/haupt_conservatory.blend` in Blender 5.3 or later to walk round it. 
 | `scripts/export_web.py` | Packs and bakes the scene for the browser |
 | `docs/` | The three.js viewer (GitHub Pages) |
 | `data/osm_footprint.json` | Surveyed outline from OpenStreetMap |
+| `data/survey.py` | The solved camera used to measure the grounds from an aerial photograph |
 
 ## What is measured and what is judged
 
 **From sources**
 
 - Plan and compass bearing: the OpenStreetMap footprint, squared up. The long range runs 32.3 degrees west of north.
-- Palm Dome 90 ft high with a 20-ft arcade; long ranges 12 ft to the cornice and 26 ft to the ridge; corner houses 16, 38 and 46 ft; rafters every 8 ft 4 in; 16-in glass, 20-in on the dome; two 80 x 30 ft pools (Wikipedia, summarising published accounts).
-- Twenty dome trusses. One trade article says 22, but the long ranges meet the dome over exactly two of twenty equal bays in the surveyed plan.
+- Palm Dome 90 ft high; corner-house cornice 16 ft; rafters every 8 ft 4 in; 16-in glass, 20-in on the dome (Wikipedia, summarising published accounts).
 - Garlanded frieze, dentilled cornice, Composite capitals and a six-sided cupola: 1973 landmark designation report LP-0481.
 
-**Scaled from photographs, so approximate**
+**Measured from a photograph**
 
-- Heights of the dome's tiers, roof curvature, clerestories, pavilion domes, window patterns and pool positions.
+One sharp aerial view from October 2023 was treated as a survey. Its camera was solved from the footprint (`data/survey.py`), to within about half a foot at the known points and a foot or two elsewhere. It was used to measure:
+
+- Roof heights: long ranges 23.8 ft to the ridge (published: 26), corner houses 35.6 ft to the upper cornice and 43.8 ft to the ridge (published: 38 and 46), end pavilions 37 ft.
+- The dome's 22 bays. Columns were measured at 25.5, 41.2, 58.7 and 75.4 degrees from the court axis; 22 equal bays put them at 24.5, 40.9, 57.3 and 73.6. A trade article also gives 22.
+- Pools of about 49 x 98 ft with notched corners, the twin hedge walls, the knot parterres, fence, lamp posts, paths and the service building.
+
+**Matched by eye to photographs**
+
+- The entrance pavilions ([March 2019](https://commons.wikimedia.org/wiki/File:Haupt_Conservatory,_Mar_2019.jpg)), the pool planting and range windows ([October 2016](https://commons.wikimedia.org/wiki/File:New_York_Botanical_Garden_October_2016_004.jpg)), the dome's tiers, roof curvature and clerestories. Both entrances are given the same front.
 
 **Invented or simplified**
 
-- The two entrance porches, the interior planting, flower beds, trees, hedges and paths.
-- Omitted: the modern wing north of House 3 and nearby buildings.
+- The planting under glass, the individual trees, and most of the east lawn and terrace, which no photograph used here shows clearly.
+- Temporary tents, parked cars and the exhibits on the lawn are left out.
 - Lamps under the glass are imagined; they do not show the garden's own lighting scheme.
 
 ## A note on the sun

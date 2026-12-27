@@ -12,7 +12,7 @@ def create():
         k = bpy.data.collections.new(b.name); c.children.link(k); b.write(M, k)
     S = landscape.build(g, M)
     def lamp(x, y, z, w, r=.5):
-        d = bpy.data.lights.new('lamp', 'POINT'); d.energy = w; d['base'] = w; d.shadow_soft_size = r; d.color = (1., .56, .23); o = bpy.data.objects.new('lamp', d); o.location = (x*FT, y*FT, z*FT); o.visible_glossy = False; o.visible_camera = False; l.objects.link(o)
+        d = bpy.data.lights.new('lamp', 'POINT'); d.energy = w; d['base'] = w; d.shadow_soft_size = r; d.color = (1., .66, .33); o = bpy.data.objects.new('lamp', d); o.location = (x*FT, y*FT, z*FT); o.visible_glossy = False; o.visible_camera = False; l.objects.link(o)
     for a in range(8): lamp(27*math.cos(a*math.pi/4+.39), 27*math.sin(a*math.pi/4+.39), 13, 900)
     lamp(0, 0, 36, 3000, .8); lamp(0, 0, 59, 1100); lamp(0, 0, 80, 60, .2)
     for sy in (-1, 1):
@@ -20,7 +20,9 @@ def create():
         for x in (-104, -80, -56): lamp(x, sy*208, 14, 560)
         for x, y in ((0,209),(26,209),(-26,209),(0,235),(0,183)): lamp(x, sy*y, 20 if x or y != 209 else 33, 900)
         for y in (104, 130, 156): lamp(-143, sy*y, 14, 720)
-        lamp(-143, sy*209, 17, 1500); lamp(-143, sy*209, 29, 150)
+        lamp(-143, sy*209, 15, 1500); lamp(-143, sy*209, 26, 150)
+    for x, y in landscape.LAMPS: lamp(x, y, 9.6, 42, .12)
+    lamp(-82, 244, 12.2, 160)                                 # service block rooflight
     return S
 
 def sun_colour(el):

@@ -14,6 +14,8 @@ void main(){ vW=position*uS+uC; vN=octDecode(normal.xy); vB=vec3(col.xy,col.z*co
 const ALB = {
   white: `vec3 a=vec3(.80,.82,.81)*(.955+.045*vn3(vW*3.));`,
   stone: `vec3 a=vec3(.50,.44,.37)*mix(.72,1.06,fbm3(vW*3.)); { vec2 q=vec2(abs(n.x)>abs(n.y)?vW.y:vW.x,vW.z); vec2 b=vec2(q.x/.72+.5*mod(floor(q.y/.31),2.),q.y/.31); vec2 f=abs(fract(b)-.5); float m=smoothstep(.485,.5,f.x)+smoothstep(.465,.5,f.y); if(abs(n.z)<.5) a*=mix(1.,.72,min(m,1.))*(.92+.16*h21(floor(b))); }`,
+  limestone: `vec3 a=vec3(.66,.62,.56)*mix(.80,1.05,fbm3(vW*3.)); { vec2 q=vec2(abs(n.x)>abs(n.y)?vW.y:vW.x,vW.z); vec2 b=vec2(q.x/1.1+.5*mod(floor(q.y/.42),2.),q.y/.42); vec2 f=abs(fract(b)-.5); float m=smoothstep(.49,.5,f.x)+smoothstep(.475,.5,f.y); if(abs(n.z)<.5) a*=mix(1.,.84,min(m,1.)); }`,
+  gravel: `vec3 a=vec3(.47,.41,.34)*mix(.80,1.06,fbm(vW.xy*7.));`,
   stone_cap: `vec3 a=vec3(.62,.57,.51)*mix(.86,1.05,fbm3(vW*6.));`,
   granite: `vec3 a=vec3(.56,.47,.41)*mix(.76,1.08,vn3(vW*34.)*.6+vn3(vW*9.)*.4);`,
   iron: `vec3 a=vec3(.13,.14,.14);`,
@@ -60,7 +62,7 @@ const PLANT = /* glsl */`uniform vec3 uC,uS; uniform float uKs,uSway; in vec4 of
 vec3 place(out vec3 n){ vec3 p=position*uS+uC+off.xyz*uKs*2.*(iR.w-1.); float h=p.z; p*=iP.w; n=nt.xyz; mat2 m=mat2(iR.x,iR.y,-iR.y,iR.x); p.xy=m*p.xy; n.xy=m*n.xy; vec3 w=p+iP.xyz; float g=1.-iE.y; float a=uSway*g*min(h*h*.012+h*.012,.35); w.xy+=a*vec2(sin(uTime*1.1+iP.x*.21+h*.35)+.4*sin(uTime*2.7+p.x*2.+h),.7*cos(uTime*.9+iP.y*.23+h*.3)+.4*sin(uTime*3.1+p.y*2.)); return w; }`;
 export function plant(slot, u) {
   const [d, l, tr, flat] = PAL[slot], hz = /leaf|needle|bark/.test(slot);
-  return mat(PLANT + /* glsl */`out vec3 vA,vS,vW; void main(){ vec3 n; vec3 w=place(n); vW=w; vec3 v=normalize(uEye-w); if(dot(n,v)<0.) n=-n; float t=nt.w*2.*${flat ? '1.' : '(iR.z*.25+.72)'}; vec3 c=mix(vec3(${d}),vec3(${l}),clamp((t-.25)/.75,0.,1.)); float nl=dot(n,uSunDir);
+  return mat(PLANT + /* glsl */`out vec3 vA,vS,vW; void main(){ vec3 n; vec3 w=place(n); vW=w; vec3 v=normalize(uEye-w); if(dot(n,v)<0.) n=-n; float t=nt.w*2.*${flat ? '1.' : slot==='hedge'?'(iR.z*.03+.83)':'(iR.z*.25+.72)'}; vec3 c=mix(vec3(${d}),vec3(${l}),clamp((t-.25)/.75,0.,1.)); float nl=dot(n,uSunDir);
   float t2=nt.w*2.; float occ=max(iE.x,.12)*mix(1.,clamp(t2*t2*1.05,.10,1.1),${flat ? '.3' : '.85'}); vec3 amb=mix(irr(n),irr(vec3(0,0,1)),.35)*occ*${flat ? '.8' : '.66'}*mix(1.,mix(.60,.5,uWash),iE.y)+uSunE*max(uSunDir.z,0.)*iE.y*.06*occ+uLampE*iE.z*iE.z*mix(9.,40.,iE.y); vA=c*amb/PI; vS=uSunE*mix(${flat ? '1.' : '.90'},mix(.28,.09,uWash),iE.y)/PI*(c*max(nl,0.)*${(1 - tr).toFixed(2)}+mix(c,vec3(${l})*vec3(1.6,1.7,.8),.5)*max(-nl,0.)*${tr.toFixed(2)}*1.15); gl_Position=projectionMatrix*viewMatrix*vec4(w,1.); }`,
     `in vec3 vA,vS,vW; void main(){ vec3 c=max(vA+vS*shadowAt(vW,uSunDir),0.); o_=vec4(${hz ? 'hazed(c,vW)' : 'c'},1.); }`, u);
 }

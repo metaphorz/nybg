@@ -67,7 +67,7 @@ class Builder:
             V = np.vstack(V)*FT; F = np.vstack(F); U = np.vstack(U).reshape(-1,2)
             me = make_mesh(f'{self.name} · {mat}', V, F, U)
             me.materials.append(mats[mat])
-            if mat in ('white','granite','terracotta','stone_cap'): me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(32))
+            if mat in ('white','granite','terracotta','stone_cap','iron'): me.shade_smooth(); me.set_sharp_from_angle(angle=math.radians(32))
             ob = bpy.data.objects.new(me.name, me); coll.objects.link(ob); out.append(ob)
         return out
 

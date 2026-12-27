@@ -37,9 +37,9 @@ def haze(n, sh):
     f = math_(n, 'SUBTRACT', 1., math_(n, 'EXPONENT', math_(n, 'DIVIDE', math_(n, 'MULTIPLY', n('CameraData').outputs['View Distance'], -1.), math_(n, 'MAXIMUM', d.outputs['Fac'], 1.))))
     f = math_(n, 'MULTIPLY', f, n('LightPath').outputs['Is Camera Ray']); return mixs(n, f, sh, n('Emission', {'Color': a.outputs['Color'], 'Strength': 1.}).outputs[0])
 
-def leaf(name, dark, light, trans=.35, rough=.45, hz=False):
+def leaf(name, dark, light, trans=.35, rough=.45, hz=False, vary=.25):
     m, n = new(name); t = n('Attribute', attribute_name='tint').outputs['Fac']; o = n('ObjectInfo').outputs['Random']
-    c = ramp(n, math_(n, 'MULTIPLY', t, math_(n, 'ADD', math_(n, 'MULTIPLY', o, .25), .72)), [(.25, dark), (1., light)])
+    c = ramp(n, math_(n, 'MULTIPLY', t, math_(n, 'ADD', math_(n, 'MULTIPLY', o, vary), .845-vary/2)), [(.25, dark), (1., light)])
     d = n('BsdfPrincipled', {'Base Color': c, 'Roughness': rough, 'Specular IOR Level': .35}).outputs[0]
     tr = n('BsdfTranslucent', {'Color': n('Mix', {'Factor': .5, 'A': c, 'B': (light[0]*1.6, light[1]*1.7, light[2]*.8, 1)}, data_type='RGBA').outputs[2]}).outputs[0]
     s = mixs(n, trans, d, tr); out(n, haze(n, s) if hz else s); return m
@@ -83,12 +83,12 @@ def petal(name, base, tip, trans=.4):
     out(n, mixs(n, trans, n('BsdfPrincipled', {'Base Color': c, 'Roughness': .5}).outputs[0], n('BsdfTranslucent', {'Color': c}).outputs[0])); return m
 
 def make_all():
-    M = dict(white=principled('white', (.80,.82,.81), .42, (1.2,.93)), stone=principled('stone', (.50,.44,.37), .85, (3.,.72), .4), stone_cap=principled('stone_cap', (.62,.57,.51), .7, (6.,.86), .2),
+    M = dict(white=principled('white', (.80,.82,.81), .42, (1.2,.93)), stone=principled('stone', (.50,.44,.37), .85, (3.,.72), .4), limestone=principled('limestone', (.66,.62,.56), .85, (3.,.80), .3), gravel=principled('gravel', (.47,.41,.34), .95, (7.,.80), .4), stone_cap=principled('stone_cap', (.62,.57,.51), .7, (6.,.86), .2),
         iron=principled('iron', (.13,.14,.14), .5), terracotta=principled('terracotta', (.45,.17,.085), .75, (4.,.75)), soil=principled('soil', (.045,.032,.024), .95, (5.,.6), .6),
         granite=principled('granite', (.56,.47,.41), .6, (22.,.78), .1), floor=principled('floor', (.33,.30,.27), .8, (3.,.8)),
         roof_glass=glass_roof('roof_glass', .035), dome_glass=glass_roof('dome_glass', .03, (.86,.92,.92)), frost_glass=glass_roof('frost_glass', .07, (.80,.92,.88)), clear_glass=glass_clear('clear_glass'), water=water(), paving=paving(), lawn=lawn(),
         bark=principled('bark', (.10,.075,.055), .9, (6.,.5), .5), leaf=leaf('leaf', (.016,.045,.008), (.115,.225,.034), hz=True), leaf2=leaf('leaf2', (.024,.062,.010), (.165,.275,.042), hz=True), needle=leaf('needle', (.010,.028,.015), (.055,.115,.050), .15, hz=True),
-        hedge=leaf('hedge', (.018,.050,.008), (.115,.235,.028)), tropic=leaf('tropic', (.022,.075,.012), (.145,.33,.050), .4, .3), pad=leaf('pad', (.055,.135,.022), (.23,.40,.060), .25, .3), lotus=leaf('lotus', (.045,.125,.035), (.18,.36,.090), .35, .4), reed=leaf('reed', (.030,.085,.013), (.17,.32,.045), .35), turf=leaf('turf', (.064,.135,.020), (.165,.285,.044), .35, .6),
+        hedge=leaf('hedge', (.018,.050,.008), (.115,.235,.028), vary=.03), tropic=leaf('tropic', (.022,.075,.012), (.145,.33,.050), .4, .3), pad=leaf('pad', (.055,.135,.022), (.23,.40,.060), .25, .3), lotus=leaf('lotus', (.045,.125,.035), (.18,.36,.090), .35, .4), reed=leaf('reed', (.030,.085,.013), (.17,.32,.045), .35), turf=leaf('turf', (.064,.135,.020), (.165,.285,.044), .35, .6),
         purple=leaf('purple', (.035,.008,.025), (.16,.035,.10), .3), agave=leaf('agave', (.05,.09,.06), (.25,.36,.24), .15),
         petal_white=petal('petal_white', (.85,.83,.60), (.92,.92,.88)), petal_pink=petal('petal_pink', (.90,.74,.70), (.80,.17,.34)), petal_yellow=petal('petal_yellow', (.85,.55,.05), (.95,.75,.12)), petal_red=petal('petal_red', (.6,.05,.08), (.8,.1,.14)), stamen=principled('stamen', (.85,.55,.05), .6))
     return M
