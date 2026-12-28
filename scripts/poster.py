@@ -67,7 +67,10 @@ def draw(c, imgs):
     for i, p in enumerate(F): (c.move_to if i == 0 else c.line_to)(*U(*p))
     c.close_path(); c.fill(); c.set_source_rgb(.45,.60,.62)
     from conservatory.landscape import POOL
-    for a, b, d, e in POOL: p, q = U(a, b), U(d, e); c.rectangle(min(p[0],q[0]), min(p[1],q[1]), abs(p[0]-q[0]), abs(p[1]-q[1])); c.fill()
+    from conservatory.landscape import NOTCH as n_
+    for a, b, d, e in POOL:                                                    # each corner is notched
+        for q in ((a+n_,b), (d-n_,b), (d-n_,b+n_), (d,b+n_), (d,e-n_), (d-n_,e-n_), (d-n_,e), (a+n_,e), (a+n_,e-n_), (a,e-n_), (a,b+n_), (a+n_,b+n_)): c.line_to(*U(*q))
+        c.close_path(); c.fill()
     for sh in SHOTS:
         a, t = np.array(sh['cam'][:2], float), np.array(sh['tgt'][:2], float)
         if sh['id'] == 5: a = a*.50                                            # aerial: drawn at the edge of the plan
@@ -75,7 +78,7 @@ def draw(c, imgs):
         c.move_to(*p)
         for g in np.linspace(-hf, hf, 9): c.line_to(*U(*(a+L*np.array([d[0]*math.cos(g)-d[1]*math.sin(g), d[0]*math.sin(g)+d[1]*math.cos(g)]))))
         c.close_path(); c.set_source_rgba(*SUN, .55); c.fill(); c.set_source_rgb(*SUN); c.arc(*p, .06, 0, 7); c.fill()
-        o = U(*{6: (64, 0), 7: (-60, -22)}.get(sh['id'], tuple(a-d*27))); text(o[0], o[1]+.085, str(sh['id']), .25, SERIF, INK, align=.5)
+        o = U(*{4: (-90, 180), 6: (64, 0), 7: (-52, -53), 9: (-90, -180)}.get(sh['id'], tuple(a-d*27))); text(o[0], o[1]+.085, str(sh['id']), .25, SERIF, INK, align=.5)
     az = math.radians(-solar.AZ_Y); nx, ny = 31.2, M+3.1; v = U(math.sin(az), math.cos(az)); o = U(0, 0); v = np.array([v[0]-o[0], v[1]-o[1]]); v /= np.hypot(*v)
     c.set_source_rgb(*INK); c.set_line_width(.022); a, b = np.array([nx, ny])-v*.26, np.array([nx, ny])+v*.26; c.move_to(*a); c.line_to(*b); c.stroke(); w = np.array([-v[1], v[0]]); c.move_to(*(b+v*.1)); c.line_to(*(b-v*.08+w*.07)); c.line_to(*(b-v*.08-w*.07)); c.close_path(); c.fill(); n = b+v*.30; text(n[0], n[1]+.08, 'N', .22, SANS, INK, align=.5)
     text(W-M, H-M+.55, 'An independent interpretation from public sources. Footprint © OpenStreetMap contributors.  github.com/metaphorz/nybg', .17, SANS, SOFT, align=1.)
