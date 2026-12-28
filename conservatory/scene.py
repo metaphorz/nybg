@@ -78,8 +78,24 @@ def camera(shot):
         dist = math.hypot(e.x, e.y); lv = Vector((e.x, e.y, 0)); o.rotation_euler = lv.to_track_quat('-Z', 'Y').to_euler(); c.shift_y = (e.z/dist)*c.lens/c.sensor_width
     s.collection.objects.link(o); s.camera = o; return o
 
+def device(want='auto'):
+    """Pick the fastest renderer present: OptiX or CUDA (NVIDIA, Colab), Metal (Mac), HIP, oneAPI, else the CPU. Returns its name."""
+    s = bpy.context.scene; s.cycles.device = 'CPU'
+    if want == 'cpu': return 'CPU'
+    p = bpy.context.preferences.addons['cycles'].preferences; kinds = [k[0] for k in p.get_device_types(bpy.context)]
+    for k in ('OPTIX', 'CUDA', 'METAL', 'HIP', 'ONEAPI'):
+        if k not in kinds: continue
+        try: p.compute_device_type = k; p.refresh_devices()
+        except Exception: continue
+        d = [x for x in p.devices if x.type == k]
+        if not d: continue
+        for x in p.devices: x.use = x.type == k
+        s.cycles.device = 'GPU'; s.cycles.denoising_use_gpu = True; return f'{k}: '+', '.join(x.name for x in d)
+    if want == 'gpu': raise SystemExit('No graphics card that Blender can use was found.')
+    return 'CPU'
+
 def settings(w, h, spp, thr=.03):
-    s = bpy.context.scene; r = s.render; r.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = thr
+    s = bpy.context.scene; r = s.render; r.engine = 'CYCLES'; c = s.cycles; c.samples = spp; c.use_adaptive_sampling = True; c.adaptive_threshold = thr
     c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB_ALBEDO_NORMAL'; c.denoising_prefilter = 'ACCURATE'
     c.max_bounces = 10; c.diffuse_bounces = 4; c.glossy_bounces = 3; c.transmission_bounces = 4; c.transparent_max_bounces = 24; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 4.; c.use_light_tree = True
     r.resolution_x, r.resolution_y, r.resolution_percentage = w, h, 100; r.image_settings.file_format = 'PNG'; r.image_settings.color_depth = '16'; r.use_persistent_data = True; r.film_transparent = False

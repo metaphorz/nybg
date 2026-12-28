@@ -328,7 +328,7 @@ def lettering(b, w, text, sc, z, size, o, flip, mat='iron', depth=.05):
     """Roman capitals set in Cardo, centred on sc with the baseline at z."""
     import bpy, os
     c = bpy.data.curves.new('t', 'FONT'); c.body = text; c.size = size; c.extrude = depth; c.align_x = 'CENTER'; c.resolution_u = 3; c.space_character = 1.06
-    f = '/usr/share/fonts/truetype/google-fonts/ofl/cardo/Cardo-Bold.ttf'
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'fonts', 'Cardo-Bold.ttf')
     if os.path.exists(f): c.font = bpy.data.fonts.load(f, check_existing=True)
     ob = bpy.data.objects.new('t', c); bpy.context.scene.collection.objects.link(ob); bpy.context.view_layer.update(); me = ob.to_mesh(); me.calc_loop_triangles()
     V = np.array([v.co for v in me.vertices]); T = np.array([t.vertices for t in me.loop_triangles]); ob.to_mesh_clear(); bpy.data.objects.remove(ob); bpy.data.curves.remove(c)

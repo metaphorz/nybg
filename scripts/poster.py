@@ -13,7 +13,7 @@ def grade(sh):
     """Gentle print grade in float from the 16-bit render, dithered on the way to 8 bits so skies do not band."""
     f = cv2.imread(f"{R}/renders/{sh['id']:02d}_{sh['key']}.png", cv2.IMREAD_UNCHANGED)[..., :3].astype(np.float32)/65535; el, _ = solar.sun(DOY, sh['time'])
     if el < 0:      # twilight: lamp bloom (quarter size), warm lamplight, calmer blue
-        q = cv2.resize(f, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA); g = cv2.GaussianBlur(np.clip(q-.45, 0, 1), (0,0), 14); f = 1-(1-f)*(1-.42*cv2.resize(g, (f.shape[1], f.shape[0])))
+        q = cv2.resize(f, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA); g = cv2.GaussianBlur(np.clip(q-.45, 0, 1), (0,0), 14*f.shape[1]/1920); f = 1-(1-f)*(1-.42*cv2.resize(g, (f.shape[1], f.shape[0])))
         m = np.clip((f[...,2:3]-f[...,0:1]*.86-.05)/.25, 0, 1); f = f*(1-m*np.array([.26,.07,-.05], np.float32)); gain, con, sat = 1.10, .10, .96
     elif el < 10: gain, con, sat = 1.13, .16, 1.38
     else: gain, con, sat = 1.07, .20, 1.17; f = f*np.array([.985,1.,1.02], np.float32)

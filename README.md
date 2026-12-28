@@ -29,6 +29,24 @@ python scripts/render.py --shots 9 --size 960x558 --spp 16 # quick look at one v
 python scripts/render.py --shots 4 --blend model/haupt_conservatory.blend   # write the .blend instead of rendering
 ```
 
+### On a graphics card
+
+`render.py` uses a graphics card when it finds one (NVIDIA, or Apple silicon through Metal) and says which on its second line.
+
+**Colab:** [open `colab/render.ipynb`](https://colab.research.google.com/github/metaphorz/nybg/blob/main/colab/render.ipynb), choose an A100, L4 or T4 runtime, and run all cells. It renders at twice the poster's present resolution and downloads the result.
+
+**Mac with Apple silicon** (the Blender package has no Intel Mac version):
+
+```bash
+git clone https://github.com/metaphorz/nybg && cd nybg
+curl -LsSf https://astral.sh/uv/install.sh | sh            # skip if you have uv
+uv venv --python 3.13 .venv && source .venv/bin/activate
+uv pip install bpy==5.3.1 numpy opencv-python-headless cairocffi
+brew install cairo && cp data/fonts/*.ttf ~/Library/Fonts/  # for the poster's type
+python scripts/render.py --size 3840x2232 --spp 128 --thr .02
+DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib python scripts/poster.py
+```
+
 The poster uses the free fonts Cardo and Gillius ADF. Without them cairo substitutes others.
 
 Open `model/haupt_conservatory.blend` in Blender 5.3 or later to walk round it. Each house is its own collection (`House 06 Palm Dome` and so on); `Garden` and `Lamps under glass` are separate.
