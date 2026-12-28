@@ -67,7 +67,9 @@ class Wall:
         self.n3 = np.array([*self.n, 0])
     def __call__(self, s, o, z): w = self.p0+self.d*s+self.n*o; return np.array([w[0],w[1],z])
     def vbar(self, b, s, o, z0, z1, w, dep, mat='white'): b.beam(mat, self(s,o,z0), self(s,o,z1), w, dep, self.n3)
-    def hbar(self, b, s0, s1, o, z, h, dep, mat='white'): b.beam(mat, self(s0,o,z), self(s1,o,z), dep, h, Z)
+    def hbar(self, b, s0, s1, o, z, h, dep, mat='white'):
+        o += .010*math.sin(z*37.7+h*91.3+s0*5.1)+.012            # never quite flush with an upright: shared faces render black
+        b.beam(mat, self(s0,o,z), self(s1,o,z), dep, h, Z)
     def pane(self, b, s0, s1, z0, z1, o=0., tilt=0., mat='clear_glass'):
         b.quads(mat, [self(s0,o+tilt,z0), self(s1,o+tilt,z0), self(s1,o,z1), self(s0,o,z1)], [(0,1,2,3)])
 
@@ -290,7 +292,7 @@ def bay_glass(b, w, a, c, o=0., z0=3.3):
         for k in range(1, n): w.vbar(b, s0+(s1-s0)*k/n, o, 12.6, 14.1, .13, .18)
         for z in (z0+.2, 12.1): w.hbar(b, s0, s1, o, z, .35, .35)
         for s in (s0+.12, s1-.12): w.vbar(b, s, o, z0, 12.2, .28, .35)
-    w.vbar(b, mid, o+.1, z0-.1, 14.4, .6, .6); w.hbar(b, a-.2, c+.2, o+.1, 12.4, .4, .5); w.hbar(b, a-.2, c+.2, o+.15, 14.4, .6, .65)
+    w.vbar(b, mid, o+.1, z0-.1, 14.4, .6, .6); w.hbar(b, a-.2, c+.2, o+.1, 12.4, .4, .5); w.hbar(b, a-.2, c+.2, o+.15, 14.55, .95, .65)
 
 def entablature(b, w, s0, s1, ext=0., o=0., dent=1.7):
     """Architrave, frieze, dentils and cornice, common to the dome and its entrance pavilions (20 to 23 ft)."""
@@ -379,7 +381,7 @@ def entrance(b, sx):
         u = Wall(q(43.4, sg*20.4), q(44.5, sg*(hw-.15)), (0,0)); b.quads('white', [u(0,0,0), u(u.L,0,0), u(u.L,0,21.), u(0,0,21.)], [(0,1,2,3)]); u.hbar(b, 0, u.L, -.1, 1.5, 3.0, .9, 'stone'); entablature(b, u, 0, u.L, ext=.0)
         r = Wall(q(43.2, sg*hw), q(X, sg*hw), (sx*46, 0)); B = r.L
         b.quads('white', [r(0,0,3.0), r(B,0,3.0), r(B,0,20.1), r(0,0,20.1)], [(0,1,2,3)]); r.hbar(b, 0, B+.3, -.35, 1.5, 3.0, 1.0, 'stone')
-        entablature(b, r, 0, B, ext=.35); balustrade(b, r, 0, B-1.0, .6, n=3)
+        entablature(b, r, 0, B, ext=.31); balustrade(b, r, 0, B-1.0, .6, n=3)
     # the centre block and its porch
     zs, ra, back = 14.8, 4.15, f-3.3
     for sg in (-1, 1):

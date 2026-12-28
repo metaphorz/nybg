@@ -243,7 +243,10 @@ def turf_near(S, coll, cam, tgt, rad=105):
             x, y = cx+i, cy+j; v = np.array([i, j]); L = np.hypot(i, j); fx, fy = x/FT, y/FT
             if L > rad or (L > 3 and v@d/L < .6): continue
             ay = abs(fy)
-            if (-151 < fx < -13 and ay < 196) or (ay < 14 and 42 < fx < 111) or (ay < 11.6 and fx < -145) or (48 < fx < 79 and ay < 33) or (73 < fx < 89 and ay < 253) or (94 < fx < 110 and ay < 14) or (-52 < fx < 52 and ay < 170) or (-176 < fx < 27 and 183 < ay < 243) or (-46 < fx < 53 and 164 < ay < 263) or (-164 < fx < -122 and 80 < ay < 190) or (-130 < fx < -42 and 195 < fy < 293) or math.hypot(fx+290, fy) < 36: continue
+            dy = abs(ay-209.3); g3 = 3.4                                # half a tile clear of every wall
+            if (-151 < fx < -13 and ay < 196) or (ay < 14 and 42 < fx < 111) or (ay < 11.6 and fx < -145) or (47 < fx < 79 and ay < 34) or (74.5 < fx < 87.5 and ay < 253) or (94 < fx < 110 and ay < 14) or math.hypot(fx, fy) < 57: continue
+            if (abs(fx) < 22+g3 and ay < 170) or (abs(fx) < 25+g3 and dy < 42+g3) or (abs(fx) < 42+g3 and dy < 25+g3) or (abs(fx) < 8.3+g3 and 0 < ay-209.3 < 50.3+g3) or (0 < fx < 50.3+g3 and dy < 8.3+g3): continue
+            if (-118-g3 < fx < -42 and 195 < ay < 222+g3) or (abs(fx+143) < 24.6+g3 and dy < 24.6+g3) or (-174-g3 < fx < -143 and dy < 4.2+g3) or (abs(fx+143) < 4.2+g3 and 0 < ay-209 < 31+g3) or (-164 < fx < -122 and 80 < ay < 190) or (-130 < fx < -42 and 195 < fy < 293) or math.hypot(fx+290, fy) < 36: continue
             if any(math.hypot(fx-u, ay-v) < 8.2 for u, v in WALK): continue
             if 90 < fx < 113: continue
             o = S.put(f'turf{g.integers(2)}', fx, fy, float(ground_z(fx, fy))-.10, rot=1.5708*g.integers(4)); n += 1

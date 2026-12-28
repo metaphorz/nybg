@@ -12,7 +12,7 @@ def create():
         k = bpy.data.collections.new(b.name); c.children.link(k); b.write(M, k)
     S = landscape.build(g, M)
     def lamp(x, y, z, w, r=.5):
-        d = bpy.data.lights.new('lamp', 'POINT'); d.energy = w; d['base'] = w; d.shadow_soft_size = r; d.color = (1., .66, .33); o = bpy.data.objects.new('lamp', d); o.location = (x*FT, y*FT, z*FT); o.visible_glossy = False; o.visible_camera = False; l.objects.link(o)
+        d = bpy.data.lights.new('lamp', 'POINT'); d.energy = w; d['base'] = w; d.shadow_soft_size = r; d.color = (1., .56, .23); o = bpy.data.objects.new('lamp', d); o.location = (x*FT, y*FT, z*FT); o.visible_glossy = False; o.visible_camera = False; l.objects.link(o)
     for a in range(8): lamp(27*math.cos(a*math.pi/4+.39), 27*math.sin(a*math.pi/4+.39), 13, 900)
     lamp(0, 0, 36, 3000, .8); lamp(0, 0, 59, 1100); lamp(0, 0, 80, 60, .2)
     for sy in (-1, 1):
