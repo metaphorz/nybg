@@ -90,5 +90,6 @@ def make_all():
         bark=principled('bark', (.10,.075,.055), .9, (6.,.5), .5), leaf=leaf('leaf', (.016,.045,.008), (.115,.225,.034), hz=True), leaf2=leaf('leaf2', (.024,.062,.010), (.165,.275,.042), hz=True), needle=leaf('needle', (.010,.028,.015), (.055,.115,.050), .15, hz=True),
         hedge=leaf('hedge', (.018,.050,.008), (.115,.235,.028), vary=.03), tropic=leaf('tropic', (.022,.075,.012), (.145,.33,.050), .4, .3), pad=leaf('pad', (.055,.135,.022), (.23,.40,.060), .25, .3), lotus=leaf('lotus', (.045,.125,.035), (.18,.36,.090), .35, .4), reed=leaf('reed', (.030,.085,.013), (.17,.32,.045), .35), turf=leaf('turf', (.064,.135,.020), (.165,.285,.044), .35, .6),
         purple=leaf('purple', (.035,.008,.025), (.16,.035,.10), .3), agave=leaf('agave', (.05,.09,.06), (.25,.36,.24), .15),
+        cactus=leaf('cactus', (.030,.075,.030), (.21,.36,.15), .04, .55, vary=.12), trunk=leaf('trunk', (.10,.095,.085), (.30,.285,.26), 0., .8, vary=.08),
         petal_white=petal('petal_white', (.85,.83,.60), (.92,.92,.88)), petal_pink=petal('petal_pink', (.90,.74,.70), (.80,.17,.34)), petal_yellow=petal('petal_yellow', (.85,.55,.05), (.95,.75,.12)), petal_red=petal('petal_red', (.6,.05,.08), (.8,.1,.14)), stamen=principled('stamen', (.85,.55,.05), .6))
     return M

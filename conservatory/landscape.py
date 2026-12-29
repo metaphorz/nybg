@@ -1,7 +1,7 @@
-"""Courtyard pools, paving, lawns, hedges, the tree belt and the planting under glass (plan in feet)."""
+"""Courtyard pools, paving, lawns, hedges and the tree belt (plan in feet). The planting under glass is in interior.py."""
 import numpy as np, math, bpy
 from .geom import Builder, FT
-from . import plants as P, building as B
+from . import plants as P, building as B, interior
 POOL = [(-94., s0, -45.5, s1) for s0, s1 in ((67., 165.), (-165., -67.))]   # outside of the coping; each corner is notched
 NOTCH, COPING = 5.5, 1.5
 KNOTS = [(-74.2, 16.6), (-74.2, -16.6), (-131.6, 15.6), (-131.6, -15.6)]       # clipped parterres of the forecourt
@@ -99,17 +99,8 @@ def hard(b):
     # floors under glass
     b.lathe('floor', [(0,.1),(48,.1)], (0,0,0), 60)
     for s in (-1,1):
-        for (x0,y0,x1,y1) in ((-14.5,46,14.5,168),(-42,195,42,223),(-25,168,25,251),(-119,195,-42,222),(-167,185,-119,233),(-161,82,-125,185)):
+        for (x0,y0,x1,y1) in ((-14.5,46,14.5,168),(-42,184.3,42,234.3),(-25,168,25,251),(-119,195,-42,222),(-167,185,-119,233),(-161,82,-125,185)):
             lo, hi = sorted((s*y0, s*y1)); b.box('floor', (x0,lo,-.4), (x1,hi,.08))
-        for x in (-1, 1):                                                 # raised beds along the glass, as in the real ranges
-            lo, hi = sorted((s*50, s*166)); xs = sorted((x*7.2, x*13.2)); b.box('stone', (xs[0],lo,0), (xs[1],hi,2.5)); b.box('soil', (xs[0]+.3,lo+.3,2.4), (xs[1]-.3,hi-.3,2.7))
-            lo, hi = sorted((s*96, s*184)); xs = sorted((-143+x*10.8, -143+x*17.)); b.box('stone', (xs[0],lo,0), (xs[1],hi,2.5)); b.box('soil', (xs[0]+.3,lo+.3,2.4), (xs[1]-.3,hi-.3,2.7))
-            ys = sorted((s*(208.4+x*6.6), s*(208.4+x*12.2))); b.box('stone', (-118,ys[0],0), (-43,ys[1],2.5)); b.box('soil', (-117.7,ys[0]+.3,2.4), (-43.3,ys[1]-.3,2.7))
-    # palm house beds: a ring and four quadrants round a small pool
-    b.lathe('granite', [(7.6,.1),(7.6,1.5),(9.,1.5),(9.,.1)], (0,0,0), 40); b.lathe('water', [(0,1.1),(7.6,1.1)], (0,0,0), 40)
-    for q in range(4):
-        a0, a1 = math.pi/2*q+.22, math.pi/2*(q+1)-.22
-        b.lathe('soil', [(15,.9),(43.,.9)], (0,0,0), 14, a0, a1); b.lathe('granite', [(14.2,.1),(14.2,1.2),(15.2,1.2),(15.2,.1)], (0,0,0), 14, a0, a1)
 
 def pot(b, x, y, s=1.): b.lathe('terracotta', [(0,.02),(.72*s,.02),(1.08*s,1.55*s),(1.22*s,1.55*s),(1.22*s,1.85*s),(1.05*s,1.85*s),(1.0*s,1.7*s),(0,1.7*s)], (x,y,0), 18)
 
@@ -203,32 +194,8 @@ def build(coll, mats):
         if any((x-u)**2+(y-v)**2 < 23**2 for u, v in pts): continue
         pts.append((x, y)); c = g.random() < .36
         put(f'conifer{g.integers(3)}' if c else f'tree{g.integers(3)}', x, y, float(ground_z(x,y))-.4, scale=g.uniform(1.0,1.55)*(1.0 if not gap else .6)); n += 1
-    # --- under glass: palm house
-    g = np.random.default_rng(12)
-    for q in range(4):
-        am = math.pi/2*q+math.pi/4
-        for da, rr, name, c in ((0,20,'palm0',1.0),(-.3,29,'palm1',1.),(.33,30,'palm1',.92),(.05,36,'palm2',1.),(-.42,38,'fanpalm',.9),(.45,38,'palm2',.85),(-.2,22,'fanpalm',1.1)):
-            put(name, rr*math.cos(am+da), rr*math.sin(am+da), .8, scale=c*g.uniform(.93,1.05))
-        for _ in range(34):
-            a, rr = am+g.uniform(-.52,.52), g.uniform(16.5,39); put(['under','banana','fern','cycad','fanlow','under'][g.integers(6)], rr*math.cos(a), rr*math.sin(a), .8, scale=g.uniform(.65,1.05))
-    # --- under glass: the other houses
-    mix = ['under','banana','under','potred','potgold','potpink','bush0']
-    for s in (-1,1):
-        tall = ['under','under','bush0','under','bush1','potpink','potgold']
-        for y in np.arange(53, 165, 3.6):
-            for x in (-10., 10.): put(tall[g.integers(7)], x+g.uniform(-.5,.5), s*y, 2.6, scale=g.uniform(1.0,1.45))
-        for x in np.arange(-115, -45, 3.6):
-            for y in (199., 217.8): put(tall[g.integers(7)], x, s*y, 2.6, scale=g.uniform(1.0,1.4))
-        for y in np.arange(98, 183, 3.6):
-            for x in (-156.5, -129.5): put(tall[g.integers(7)], x+g.uniform(-.5,.5), s*y, 2.6, scale=g.uniform(1.0,1.45))
-        for y in np.arange(92, 184, 7.): put(mix[g.integers(7)], -143+g.uniform(-1,1), s*y, .2, scale=g.uniform(.6,.95))
-        for x, y in [(0,232),(0,186),(24,209),(-24,209),(13,222),(-13,196),(13,196),(-13,222)]: put('palm2' if x*y == 0 else 'fanpalm', x, s*y, .1, scale=.95 if x*y == 0 else .8)
-        for x in np.arange(-36, 37, 7.):
-            for y in (201, 217): put(mix[g.integers(7)], x, s*y, .2, scale=.85)
-        for y in np.arange(172, 250, 7.):
-            for x in (-20, 20): put(mix[g.integers(7)], x, s*y, .2, scale=.85)
-        for a in np.arange(0, 6.2, .5): put(mix[g.integers(7)], -143+19*math.cos(a), s*209+19*math.sin(a), .2, scale=.9)
-        put('palm2', -143, s*209, .1, scale=.95)
+    # --- under glass: beds, pools and planting, house by house, from data/galleries.json
+    S.glass = interior.build(b, S)
     b.write(mats, coll); return S
 
 WALK = spline([(-162.5,0), (-162.5,30), (-163,58), (-170,82), (-190,101), (-224,112), (-262,118)])

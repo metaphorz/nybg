@@ -56,8 +56,10 @@ Open `model/haupt_conservatory.blend` in Blender 5.3 or later to walk round it. 
 | Path | What it holds |
 |---|---|
 | `conservatory/building.py` | The eleven houses, in feet: roofs, walls, Palm Dome, entrances, steelwork |
-| `conservatory/landscape.py` | Court, lily pools, hedges, parterres, fence, service building, trees, planting under glass |
-| `conservatory/plants.py` | Generators for palms, lotus, water lilies, trees, grass |
+| `conservatory/landscape.py` | Court, lily pools, hedges, parterres, fence, service building, trees |
+| `conservatory/interior.py` | Beds, pools and paths under the glass, and the planting of each house from the table below |
+| `data/galleries.json` | What grows in each of the eleven houses, with a source and an evidence level for every entry |
+| `conservatory/plants.py` | Generators for palms, cacti, agaves and aloes, euphorbias, kapok, vines, lotus, water lilies, trees, grass |
 | `conservatory/materials.py` | Shaders, including pane-by-pane roof glass |
 | `conservatory/sun.py` | Solar position for 40.864 N, 73.882 W |
 | `conservatory/shots.py` | The nine cameras and clock times. Edit these to make your own day |
@@ -87,9 +89,30 @@ One sharp aerial view from October 2023 was treated as a survey. Its camera was 
 
 - The entrance pavilions ([March 2019](https://commons.wikimedia.org/wiki/File:Haupt_Conservatory,_Mar_2019.jpg)), the pool planting and range windows ([October 2016](https://commons.wikimedia.org/wiki/File:New_York_Botanical_Garden_October_2016_004.jpg)), the dome's tiers, roof curvature and clerestories. Both entrances are given the same front.
 
+**Under the glass**
+
+The planting follows `data/galleries.json`, which records each house's gallery, its plants and its features, and marks every entry as documented by the Garden, seen by a dated visitor, inferred, or invented. The 1,370 plants in the model are set out from that table.
+
+| House | Gallery | What is planted |
+|---|---|---|
+| 1 | Deserts of the Americas | Column cacti, golden barrels, prickly pear, agaves, yuccas, in raised beds with rockwork |
+| 2 | Deserts of Africa | Candelabra euphorbias, aloes, Pachypodium, jade plant, in raised beds of sand |
+| 3 | Hanging Baskets Gallery (house number inferred) | Staghorn ferns in baskets, citrus, gardenia, croton, a case of carnivorous plants |
+| 4, 5 | Seasonal exhibition galleries | A stand-in summer flower display |
+| 6 | Palms of the World | Royal, sugar, date, cabbage, Washingtonia, Bismarck and silver palms, tree ferns, cycads, bromeliads, round a large pool |
+| 7 | Not known | Ferns and bromeliads (a guess) |
+| 8 | Lowland Tropical Rain Forest | Kapok, coconut, papaya, guava, cacao, aroids, with a skywalk and the Healer's House |
+| 9 | Aquatic Plants and Vines | A pool and fountain under three vine-hung arches, papyrus, water lilies |
+| 10 | Upland Tropical Rain Forest | Tree ferns, bamboo, coffee, quinine, bromeliads, on raised moss beds, with an orchid case |
+| 11 | Not known | A quiet continuation of the upland forest (invented) |
+
+- No floor plan of the interior has been published, so every path, bed outline and pool outline is invented within the measured walls.
+- Species are shown by growth form: one column cactus stands for several named ones.
+- The tunnel between houses 11 and 1, the man-made arching kapok, and the summer shows' sculpture are not modelled. The table lists these and the questions still open.
+
 **Invented or simplified**
 
-- The planting under glass, the individual trees, and most of the east lawn and terrace, which no photograph used here shows clearly.
+- The individual trees, and most of the east lawn and terrace, which no photograph used here shows clearly.
 - Temporary tents, parked cars and the exhibits on the lawn are left out.
 - Lamps under the glass are imagined; they do not show the garden's own lighting scheme.
 
@@ -103,5 +126,6 @@ In mid-July the sun rises at about 60 degrees, within a few degrees of the build
 - [Enid A. Haupt Conservatory, Wikipedia](https://en.wikipedia.org/wiki/Enid_A._Haupt_Conservatory)
 - [Landmarks Preservation Commission, LP-0481](https://s-media.nyc.gov/agencies/lpc/lp/0481.pdf)
 - [BD+C on the dome restoration](https://bdcnetwork.com/famed-dome-historic-glasshouse-revived-its-rightful-glory)
+- Sources for the planting are listed in `data/galleries.json`: NYBG press releases of 2011, 2019, 2020 and 2026, and visitor accounts of 2015, 2016 and 2022
 
 An independent interpretation, not affiliated with the New York Botanical Garden.

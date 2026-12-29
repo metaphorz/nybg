@@ -102,7 +102,7 @@ if 'building' in want:
     Z = np.clip((z+2.4)/3.2, 0, 1); q = Pack(); q.h = dict(n=n, ext=ext, mask=q.put(np.stack([m*255, np.round(Z*255)], 1).astype(np.uint8))); q.save('lawn')
 
 if 'plants' in want:
-    groups = dict(court=['lily','lotus','reed','globe','box','pot','bush','hedge'], glass=['palm','fan','banana','fern','under','cycad'], trees=['weeping','conifer','tree'])
+    groups = dict(court=['lily','lotus','reed','globe','box','pot','bush','hedge'], glass=['palm','fan','banana','fern','under','cycad','glass_'], trees=['weeping','conifer','tree'])
     inst = {}
     for o in S.c.objects:
         if o.type == 'MESH' and o.data.name in GEN and not o.data.name.startswith('turf'): inst.setdefault(o.data.name, []).append([*o.location, o.rotation_euler.z, o.scale.y])

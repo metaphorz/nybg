@@ -1,0 +1,209 @@
+{
+  "about": "What grows under the glass of the Enid A. Haupt Conservatory, house by house, and how each statement is known. conservatory/interior.py plants the model from this table. Scene date: 15 July.",
+  "evidence_levels": {
+    "documented": "Stated by the Garden itself (press release, library answer) or by the Wikipedia article summarising published accounts.",
+    "seen": "Reported by a dated visitor account. Plants move, so the date matters.",
+    "inferred": "Not stated for this house; worked out from accounts that do not give house numbers.",
+    "invented": "No evidence found. Chosen to look plausible, and to be replaced when a source turns up."
+  },
+  "sources": {
+    "W": "https://en.wikipedia.org/wiki/Enid_A._Haupt_Conservatory (read December 2026)",
+    "P11": "NYBG press release, January 2011: https://www.nybg.org/content/uploads/2017/08/CaribbeanGarden2011.pdf",
+    "P19": "NYBG press release on the Palm Dome restoration, 2019: https://www.nybg.org/content/uploads/2019/01/NYBG_Palm_Dome_Restoration_Release.pdf",
+    "P20": "NYBG press release, 14 September 2020: https://www.nybg.org/content/uploads/2020/09/NYBG_Palm_Dome_Ribbon_Cutting.pdf",
+    "P26": "NYBG press release, Flower Power, 23 May to 18 October 2026: https://www.nybg.org/content/uploads/2026/05/Flower-Power-Overview-Press-Release.pdf",
+    "H15": "Visit of 1 January 2015: https://thehorticult.com/bromeliads-bronx-visit-new-york-botanical-garden/",
+    "T16": "Visit of March 2016: https://tropicsathome.com/greenhouse-new-york-botanical-garden-conservatory/",
+    "D22": "Visit of November 2022: https://www.thedangergarden.com/2022/11/the-ny-botanical-gardens-enid-haupt.html",
+    "L21": "NYBG library answer, updated February 2021 (search snippet only): https://libanswers.nybg.org/faq/222855",
+    "B": "NYBG Plant Talk, desert house posts (search snippet only): https://www.nybg.org/blogs/plant-talk/tag/desert-house/",
+    "C11": "Photographs by Ryan Somma on Wikimedia Commons, posted 28 August 2011, CC BY 2.0: files 'Cactai in the Conservatory (6088587701)' and 'Enid A. Haupt Conservatory (6087878542), (6089031098), (6088458471), (6089012884)'. None names its gallery; each is assigned by what it shows.",
+    "C14": "Photographs of 29 May 2014 on Wikimedia Commons, CC BY 2.0: 'Desert Plants, Haupt Conservatory (14378525259)'"
+  },
+  "open_questions": [
+    "House 7 and House 11: no source gives their contents by number.",
+    "The Hanging Baskets Gallery has no documented house number. Visitor accounts reach it after the African desert, so it is placed in House 3; Wikipedia calls House 3 a special exhibition gallery.",
+    "Palm Dome pool: the Garden says 'a large pool'; Wikipedia says 'a small pool fed by a waterfall'. Modelled as a large round pool without a waterfall.",
+    "No interior floor plan has been found. Every path, bed outline and pool outline here is invented within the measured walls.",
+    "NYBG's Plant Tracker (https://planttracker.nybg.org/) may list plants by location; it needs a browser and has not been read.",
+    "Wikimedia Commons has no interior photographs that can be tied to Houses 2, 7, 10 or 11."
+  ],
+  "not_modelled": [
+    "The tunnel between Houses 11 and 1, its stairs and its moss display (W, D22).",
+    "The man-made arching kapok replica in House 8 (H15, C11); a second standing kapok takes its place.",
+    "An epiphyte-covered fallen-log arch over a rain-forest path, photographed in 2011 in House 8 or 10 (C11).",
+    "Temporary art of the summer shows (P26), in keeping with the tents and exhibits left off the lawn.",
+    "Lithops, Tillandsia and other plants too small to read at this scale (H15)."
+  ],
+  "houses": {
+    "1": {
+      "gallery": "Deserts of the Americas", "gallery_evidence": "documented", "gallery_source": "W",
+      "features": [
+        {"what": "Raised beds", "evidence": "documented", "source": "P11"},
+        {"what": "A winding path between beds edged with pale rough rock and mulched with gravel", "evidence": "seen", "source": "C11, C14", "note": "The course of the path is invented."},
+        {"what": "Rockwork standing for 'mountains, basins, and flats'", "evidence": "documented", "source": "P11", "note": "The rocks' positions are invented."}
+      ],
+      "plants": [
+        {"name": "Cereus hildmannianus", "form": "cereus", "n": 5, "zone": "beds", "gap": 9, "scale": [0.75, 1.0], "evidence": "seen", "source": "H15"},
+        {"name": "Pilosocereus leucocephalus", "form": "pilosocereus", "n": 6, "zone": "beds", "gap": 7, "scale": [0.7, 1.0], "evidence": "seen", "source": "H15"},
+        {"name": "Cleistocactus samaipatanus, C. icosagonus", "form": "cleistocactus", "n": 12, "zone": "beds", "gap": 5, "scale": [0.7, 1.1], "evidence": "seen", "source": "H15, D22"},
+        {"name": "Yucca faxoniana", "form": "yucca", "n": 4, "zone": "beds", "gap": 8, "scale": [0.8, 1.1], "evidence": "seen", "source": "H15"},
+        {"name": "Tree-like prickly pear (Opuntia)", "form": "opuntia", "n": 7, "zone": "beds", "gap": 8, "scale": [0.8, 1.2], "evidence": "seen", "source": "D22, C11"},
+        {"name": "Agave attenuata", "form": "agave_soft", "n": 9, "zone": "beds", "gap": 5, "scale": [0.7, 1.0], "evidence": "seen", "source": "H15"},
+        {"name": "Agaves", "form": "agave", "n": 16, "zone": "beds", "gap": 5, "scale": [0.5, 1.0], "evidence": "documented", "source": "P11"},
+        {"name": "Golden barrel (Echinocactus grusonii)", "form": "barrel", "n": 40, "zone": "beds", "gap": 2.6, "scale": [0.6, 1.2], "evidence": "seen", "source": "H15"}
+      ]
+    },
+    "2": {
+      "gallery": "Deserts of Africa", "gallery_evidence": "documented", "gallery_source": "W",
+      "features": [
+        {"what": "Raised beds of sand: 'undulating plains and vast expanses of sand'", "evidence": "documented", "source": "P11"}
+      ],
+      "plants": [
+        {"name": "Euphorbia abyssinica", "form": "euphorbia", "n": 3, "zone": "island", "gap": 6, "scale": [0.9, 1.15], "evidence": "seen", "source": "H15"},
+        {"name": "Euphorbias", "form": "euphorbia", "n": 5, "zone": "beds", "gap": 9, "scale": [0.55, 0.8], "evidence": "documented", "source": "P11"},
+        {"name": "Aloe africana (about ten feet)", "form": "aloe_tree", "n": 4, "zone": "beds", "gap": 8, "scale": [0.9, 1.15], "evidence": "seen", "source": "B"},
+        {"name": "Pachypodium lamerei, 'a forest'", "form": "pachypodium", "n": 10, "zone": "beds", "gap": 3.5, "scale": [0.6, 1.1], "evidence": "seen", "source": "T16"},
+        {"name": "Aloe ferox, Aloe chabaudii", "form": "aloe", "n": 8, "zone": "beds", "gap": 3.5, "scale": [0.7, 1.3], "evidence": "seen", "source": "B"},
+        {"name": "Jade plant (Crassula ovata)", "form": "jade", "n": 8, "zone": "beds", "gap": 4, "scale": [0.7, 1.1], "evidence": "seen", "source": "H15"},
+        {"name": "Aloes", "form": "aloe", "n": 4, "zone": "island", "gap": 3, "scale": [0.7, 1.1], "evidence": "documented", "source": "P11"}
+      ]
+    },
+    "3": {
+      "gallery": "Hanging Baskets Gallery", "gallery_evidence": "inferred", "gallery_source": "P11, H15, L21",
+      "note": "See open questions: the house number is inferred.",
+      "features": [
+        {"what": "Baskets hung from the roof; staghorn ferns 'like chandeliers'", "evidence": "seen", "source": "H15"},
+        {"what": "A glass case of carnivorous plants", "evidence": "documented", "source": "P11, L21", "note": "Its position is invented."}
+      ],
+      "plants": [
+        {"name": "Staghorn ferns (Platycerium)", "form": "staghorn", "n": 10, "zone": "hang", "scale": [0.8, 1.2], "evidence": "seen", "source": "H15"},
+        {"name": "Citrus in flower and fruit", "form": "citrus", "n": 14, "zone": "beds", "gap": 6, "scale": [0.8, 1.1], "evidence": "documented", "source": "P11"},
+        {"name": "Gardenia", "form": "gardenia", "n": 10, "zone": "beds", "gap": 5, "scale": [0.7, 1.0], "evidence": "documented", "source": "L21"},
+        {"name": "Croton", "form": "croton", "n": 3, "zone": "beds", "gap": 4, "scale": [0.7, 1.0], "evidence": "seen", "source": "H15"},
+        {"name": "Ground layer, unnamed", "form": "under", "n": 26, "zone": "beds", "gap": 2.4, "scale": [0.5, 0.8], "evidence": "invented", "source": ""}
+      ]
+    },
+    "4": {
+      "gallery": "Seasonal exhibition gallery", "gallery_evidence": "documented", "gallery_source": "W",
+      "note": "In mid-July 2026 the galleries held Flower Power: sculpture 'amid horticultural delights' (P26). The flowers are stand-ins for a summer show; the sculpture is left out.",
+      "features": [],
+      "plants": [
+        {"name": "Specimen palms, unnamed", "form": "palm_small", "n": 3, "zone": "island", "gap": 6, "scale": [0.8, 1.0], "evidence": "invented", "source": ""},
+        {"name": "Summer flower display", "form": "flowers", "n": 150, "zone": "beds", "gap": 2.1, "scale": [0.7, 1.2], "evidence": "invented", "source": "P26"},
+        {"name": "Summer flower display", "form": "flowers", "n": 20, "zone": "island", "gap": 2.4, "scale": [0.7, 1.1], "evidence": "invented", "source": "P26"},
+        {"name": "Foliage backing, unnamed", "form": "under", "n": 26, "zone": "beds", "gap": 4, "scale": [0.55, 0.8], "evidence": "invented", "source": ""}
+      ]
+    },
+    "5": {
+      "gallery": "Seasonal exhibition gallery", "gallery_evidence": "documented", "gallery_source": "W",
+      "note": "As House 4.",
+      "features": [],
+      "plants": [
+        {"name": "Summer flower display", "form": "flowers", "n": 150, "zone": "beds", "gap": 2.1, "scale": [0.7, 1.2], "evidence": "invented", "source": "P26"},
+        {"name": "Foliage backing, unnamed", "form": "under", "n": 26, "zone": "beds", "gap": 4, "scale": [0.55, 0.8], "evidence": "invented", "source": ""}
+      ]
+    },
+    "6": {
+      "gallery": "Palms of the World", "gallery_evidence": "documented", "gallery_source": "P11",
+      "note": "Wikipedia still gives the pre-2010 name, Palms of the Americas. The dome was replanted in 2020 with New World and Old World palms, cycads, ferns and ground covers (P20).",
+      "features": [
+        {"what": "A large pool that reflects the dome", "evidence": "documented", "source": "P11", "note": "Round, 26 ft across: the size is invented."},
+        {"what": "Curved, knee-high stone coping with lava-rock outcrops at the water's edge", "evidence": "seen", "source": "C11", "note": "Photographed before the 2019-2020 restoration."},
+        {"what": "Bluestone paving", "evidence": "documented", "source": "P20"}
+      ],
+      "plants": [
+        {"name": "Royal palm (Roystonea)", "form": "palm_royal", "n": 3, "zone": "inner", "gap": 11, "scale": [0.85, 1.0], "evidence": "documented", "source": "W"},
+        {"name": "Sugar palm (Arenga pinnata)", "form": "palm_sugar", "n": 2, "zone": "inner", "gap": 11, "scale": [0.85, 1.0], "evidence": "documented", "source": "W"},
+        {"name": "Desert fan and Mexican fan palms (Washingtonia)", "form": "fan_washingtonia", "n": 3, "zone": "inner", "gap": 10.5, "scale": [0.8, 1.0], "evidence": "documented", "source": "W"},
+        {"name": "Date palm (Phoenix)", "form": "palm_date", "n": 3, "zone": "beds", "gap": 10, "scale": [0.8, 1.0], "evidence": "documented", "source": "W"},
+        {"name": "Cabbage palm (Sabal)", "form": "fan_sabal", "n": 3, "zone": "beds", "gap": 9.5, "scale": [0.8, 1.0], "evidence": "documented", "source": "W"},
+        {"name": "Other palms, about 50 species unnamed here", "form": "palm_mid", "n": 4, "zone": "beds", "gap": 9, "scale": [0.8, 1.0], "evidence": "documented", "source": "P11"},
+        {"name": "Bismarck palm (Bismarckia nobilis)", "form": "fan_bismarck", "n": 3, "zone": "outer", "gap": 10.2, "scale": [0.8, 1.0], "evidence": "seen", "source": "H15", "note": "Seen before the 2020 replanting."},
+        {"name": "Silver palm (Coccothrinax argentata) and thatch palm", "form": "fan_silver", "n": 7, "zone": "outer", "gap": 7, "scale": [0.8, 1.1], "evidence": "documented", "source": "W"},
+        {"name": "Copernicia, Licuala and other small fan palms", "form": "fan_low", "n": 12, "zone": "beds", "gap": 6, "scale": [0.7, 1.1], "evidence": "documented", "source": "P20"},
+        {"name": "Australian tree ferns", "form": "treefern", "n": 9, "zone": "beds", "gap": 7, "scale": [0.7, 1.0], "evidence": "seen", "source": "H15"},
+        {"name": "Cycads", "form": "cycad", "n": 16, "zone": "beds", "gap": 5, "scale": [0.7, 1.1], "evidence": "documented", "source": "P11"},
+        {"name": "Bromeliads (Alcantarea imperialis, Aechmea)", "form": "bromeliad", "n": 30, "zone": "beds", "gap": 1.8, "scale": [0.8, 1.6], "evidence": "seen", "source": "D22, T16"},
+        {"name": "Ground covers and warm-climate monocots", "form": "under", "n": 70, "zone": "beds", "gap": 2.4, "scale": [0.45, 0.8], "evidence": "documented", "source": "P20"}
+      ]
+    },
+    "7": {
+      "gallery": "Not known", "gallery_evidence": "invented", "gallery_source": "",
+      "note": "One visitor describes a 'bromeliad, fern' area with bromeliad-covered branches over the walk beside the Palm Dome (D22); whether that is this house is a guess. Planted as a fern and bromeliad walk leading to the rain forest.",
+      "features": [],
+      "plants": [
+        {"name": "Tree ferns", "form": "treefern", "n": 14, "zone": "beds", "gap": 8, "scale": [0.5, 0.8], "evidence": "inferred", "source": "D22"},
+        {"name": "Bromeliads", "form": "bromeliad", "n": 70, "zone": "beds", "gap": 1.8, "scale": [0.8, 1.5], "evidence": "inferred", "source": "D22"},
+        {"name": "Elephant ears", "form": "aroid", "n": 18, "zone": "beds", "gap": 5, "scale": [0.6, 0.9], "evidence": "invented", "source": ""},
+        {"name": "Ground layer, unnamed", "form": "under", "n": 60, "zone": "beds", "gap": 2.4, "scale": [0.5, 0.9], "evidence": "invented", "source": ""}
+      ]
+    },
+    "8": {
+      "gallery": "Lowland Tropical Rain Forest", "gallery_evidence": "documented", "gallery_source": "W",
+      "features": [
+        {"what": "A staircase to a skywalk in the canopy", "evidence": "documented", "source": "W, P11", "note": "Its course and height are invented."},
+        {"what": "Dark steel skywalk with a canopied platform; a dark rock-edged pool at the foot of the kapok", "evidence": "seen", "source": "C11", "note": "Positions are invented."},
+        {"what": "The Healer's House", "evidence": "documented", "source": "W, P11", "note": "A thatched shelter; its form and position are invented."}
+      ],
+      "plants": [
+        {"name": "Kapok (Ceiba pentandra)", "form": "kapok", "n": 1, "zone": "island", "gap": 8, "scale": [1.0, 1.0], "evidence": "documented", "source": "W"},
+        {"name": "Kapok, standing in for the man-made arching one", "form": "kapok", "n": 1, "zone": "beds", "gap": 12, "scale": [0.8, 0.8], "evidence": "seen", "source": "H15"},
+        {"name": "Coconut palm", "form": "palm_coconut", "n": 3, "zone": "beds", "gap": 12, "scale": [0.6, 0.8], "evidence": "documented", "source": "W"},
+        {"name": "Papaya", "form": "papaya", "n": 6, "zone": "beds", "gap": 6, "scale": [0.8, 1.1], "evidence": "documented", "source": "W"},
+        {"name": "Guava", "form": "smalltree", "n": 4, "zone": "beds", "gap": 9, "scale": [0.8, 1.0], "evidence": "documented", "source": "W"},
+        {"name": "Cacao (Theobroma cacao)", "form": "smalltree", "n": 4, "zone": "beds", "gap": 9, "scale": [0.6, 0.8], "evidence": "documented", "source": "P11"},
+        {"name": "Banana", "form": "banana", "n": 8, "zone": "beds", "gap": 6, "scale": [0.8, 1.1], "evidence": "invented", "source": ""},
+        {"name": "Anthurium magnificum and other aroids", "form": "aroid", "n": 34, "zone": "beds", "gap": 3.6, "scale": [0.6, 1.0], "evidence": "seen", "source": "H15"},
+        {"name": "Bromeliads (Vriesea fosteriana)", "form": "bromeliad", "n": 50, "zone": "beds", "gap": 1.8, "scale": [0.8, 1.5], "evidence": "seen", "source": "H15"},
+        {"name": "Aroids and bromeliads at the foot of the kapok", "form": "aroid", "n": 10, "zone": "island", "gap": 3, "scale": [0.6, 0.9], "evidence": "invented", "source": ""},
+        {"name": "Ground layer, unnamed", "form": "under", "n": 63, "zone": "beds", "gap": 2.4, "scale": [0.5, 0.9], "evidence": "invented", "source": ""}
+      ]
+    },
+    "9": {
+      "gallery": "Aquatic Plants and Vines", "gallery_evidence": "documented", "gallery_source": "W, P11",
+      "features": [
+        {"what": "'An elegant fountain and pool'", "evidence": "documented", "source": "P11"},
+        {"what": "A long raised pool of coursed stone with notched corners, a tiered iron fountain at its centre, flagstone floor, benches and large pale pots down both sides", "evidence": "seen", "source": "C11", "note": "Dimensions are judged from the photograph."},
+        {"what": "Three arched trellises over the pond, hung with 'curtains of tropical vines'", "evidence": "seen", "source": "H15, P11, C11"}
+      ],
+      "plants": [
+        {"name": "Jade vine, Thunbergia mysorensis, Dutchman's pipe", "form": "vine", "n": 15, "zone": "arch", "scale": [0.9, 1.15], "evidence": "seen", "source": "H15, C11"},
+        {"name": "Water lilies", "form": "lily", "n": 6, "zone": "pool", "gap": 5, "scale": [0.4, 0.6], "evidence": "seen", "source": "H15"},
+        {"name": "Papyrus (Cyperus papyrus)", "form": "papyrus", "n": 5, "zone": "pool", "gap": 6, "scale": [0.6, 0.85], "evidence": "documented", "source": "P11"},
+        {"name": "Umbrella sedge (Cyperus alternifolius)", "form": "sedge", "n": 6, "zone": "pool", "gap": 4, "scale": [0.6, 0.9], "evidence": "seen", "source": "H15"},
+        {"name": "Small trees and shrubs in pots, unnamed", "form": "citrus", "n": 6, "zone": "pots", "scale": [0.6, 0.8], "evidence": "seen", "source": "C11"},
+        {"name": "Elephant ears in pots", "form": "aroid", "n": 6, "zone": "pots", "scale": [0.6, 0.9], "evidence": "invented", "source": ""},
+        {"name": "Foliage in pots, unnamed", "form": "under", "n": 2, "zone": "pots", "scale": [0.5, 0.7], "evidence": "seen", "source": "C11"}
+      ]
+    },
+    "10": {
+      "gallery": "Upland Tropical Rain Forest", "gallery_evidence": "documented", "gallery_source": "W",
+      "features": [
+        {"what": "Raised moss beds", "evidence": "documented", "source": "W"},
+        {"what": "'An encased orchid display' at the entry", "evidence": "documented", "source": "P11", "note": "Placed at the door from House 9."}
+      ],
+      "plants": [
+        {"name": "Tree ferns (Cibotium schiedei)", "form": "treefern", "n": 10, "zone": "beds", "gap": 6.8, "scale": [0.6, 1.0], "evidence": "documented", "source": "W, H15"},
+        {"name": "Tree ferns", "form": "treefern", "n": 3, "zone": "island", "gap": 5, "scale": [0.9, 1.2], "evidence": "documented", "source": "W"},
+        {"name": "Bamboos", "form": "bamboo", "n": 3, "zone": "beds", "gap": 5, "scale": [0.45, 0.65], "evidence": "documented", "source": "P11"},
+        {"name": "Coffee", "form": "coffee", "n": 7, "zone": "beds", "gap": 5, "scale": [0.8, 1.1], "evidence": "documented", "source": "W"},
+        {"name": "Quinine tree (Cinchona)", "form": "smalltree", "n": 1, "zone": "beds", "gap": 6.6, "scale": [0.55, 0.75], "evidence": "documented", "source": "W"},
+        {"name": "Bromeliads (Aechmea, Vriesea imperialis)", "form": "bromeliad", "n": 40, "zone": "beds", "gap": 1.8, "scale": [0.8, 1.6], "evidence": "seen", "source": "H15"},
+        {"name": "Bromeliads", "form": "bromeliad", "n": 8, "zone": "island", "gap": 1.8, "scale": [0.8, 1.4], "evidence": "seen", "source": "H15"},
+        {"name": "Blueberry relatives (Cavendishia, Ceratostema) and ferns", "form": "under", "n": 46, "zone": "beds", "gap": 2.4, "scale": [0.45, 0.8], "evidence": "documented", "source": "P11, H15"}
+      ]
+    },
+    "11": {
+      "gallery": "Not known", "gallery_evidence": "invented", "gallery_source": "",
+      "note": "The route runs from the upland rain forest through this house to the tunnel (T16), and nothing more is recorded. Planted as a quiet continuation of the upland forest.",
+      "features": [],
+      "plants": [
+        {"name": "Tree ferns", "form": "treefern", "n": 8, "zone": "beds", "gap": 9, "scale": [0.6, 0.9], "evidence": "invented", "source": ""},
+        {"name": "Bananas", "form": "banana", "n": 8, "zone": "beds", "gap": 8, "scale": [0.8, 1.1], "evidence": "invented", "source": ""},
+        {"name": "Elephant ears", "form": "aroid", "n": 20, "zone": "beds", "gap": 4.5, "scale": [0.6, 0.95], "evidence": "invented", "source": ""},
+        {"name": "Ground layer, unnamed", "form": "under", "n": 80, "zone": "beds", "gap": 2.4, "scale": [0.5, 0.9], "evidence": "invented", "source": ""}
+      ]
+    }
+  }
+}
